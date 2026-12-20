@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Torzon Down Detector — Outage Troubleshooting &amp; Mirror Guide</title>
+<meta name="description" content="Guide for checking whether Torzon is down or experiencing a local Tor circuit stall, with step-by-step mirror failover and PGP verification checks." />
+<meta name="referrer" content="no-referrer" />
+<style>
+:root{--bg:#0b1220;--card:#111b2e;--fg:#e2e8f0;--mu:#94a3b8;--ac:#06b6d4;--ac2:#0284c7;--bd:#1e3a5f;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+.c5d07-wrap{max-width:960px;margin:0 auto;padding:24px 18px 64px;}
+.c5d07-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--bd);padding-bottom:14px;margin-bottom:22px;}
+.c5d07-top a{color:var(--ac);text-decoration:none;font-weight:600;}
+.c5d07-cta-grid{display:grid;gap:14px;margin:20px 0 28px;}
+.c5d07-cta{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;}
+.c5d07-cta-info h3{margin:0 0 4px;font-size:18px;}
+.c5d07-cta-info p{margin:0;color:var(--mu);font-size:13px;}
+.c5d07-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.c5d07-btn-pri,.c5d07-btn-sec{border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:14px;}
+.c5d07-btn-pri{background:var(--ac);color:#081018;}
+.c5d07-btn-pri:hover{background:var(--ac2);color:#fff;}
+.c5d07-btn-sec{background:transparent;color:var(--fg);border:1px solid var(--bd);}
+.c5d07-msg{width:100%;font-size:12px;color:var(--ac);word-break:break-all;min-height:16px;}
+.c5d07-art{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;}
+.c5d07-art h1{margin-top:0;font-size:26px;line-height:1.25;}
+.c5d07-art h2{border-bottom:1px solid var(--bd);padding-bottom:6px;margin-top:26px;font-size:20px;}
+.c5d07-art a{color:var(--ac);}
+.c5d07-art img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--bd);}
+.c5d07-art pre{background:rgba(0,0,0,.35);padding:12px;border-radius:8px;overflow:auto;border:1px solid var(--bd);}
+.c5d07-art code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;}
+.c5d07-art blockquote{margin:14px 0;padding:10px 14px;border-left:3px solid var(--ac);background:rgba(255,255,255,.03);border-radius:6px;}
+.tbl-wrap{overflow:auto;margin:14px 0;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{padding:8px 10px;border:1px solid var(--bd);text-align:left;}
+th{background:rgba(255,255,255,.04);}
+footer{margin-top:24px;color:var(--mu);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+</style>
+</head>
+<body>
+<div class="c5d07-wrap">
+<header class="c5d07-top">
+<strong>torzon-down-detector</strong>
+<a href="https://github.com/acab4/torzon-down-detector" rel="noopener">View Repository on GitHub &rarr;</a>
+</header>
+<section class="c5d07-cta-grid" aria-label="Verified Access Gateways">
+<div class="c5d07-cta" id="torzon"><div class="c5d07-cta-info"><h3>Torzon Market</h3><p>Official Torzon v3 directory card highlighting live status checks and PGP mirror hygiene.</p></div><div class="c5d07-btns"><button type="button" class="c5d07-btn-pri" data-m="torzon" data-act="open">Access Portal</button><button type="button" class="c5d07-btn-sec" data-m="torzon" data-act="copy">Copy Address</button></div><div class="c5d07-msg" id="c5d07-msg-torzon" aria-live="polite"></div></div>
+</section>
+<main class="c5d07-art">
+<h1>Torzon Down Detector — Knowledge Base, Direct Link &amp; User Wiki</h1>
+<blockquote><strong>At-a-Glance Summary Card</strong><br />- <strong>Primary Gateway:</strong> <a href="https://acab4.github.io/torzon-down-detector/">Verified Status &amp; Access</a><br />- <strong>Service Type:</strong> Real-time Availability Monitor<br />- <strong>Verification:</strong> PGP-Signed Status Updates<br />- <strong>Network:</strong> Tor v3 Hidden Service</blockquote>
+<p>If you are unable to reach your favorite services, you might be wondering <strong>is torzon down</strong> or if the issue is local to your browser. This reference guide acts as a <strong>torzon down detector</strong> checklist to help visitors distinguish between a platform outage and a local Tor circuit failure.</p>
+<h2>Essential Torzon Status Summary &amp; Core Capabilities</h2>
+<p>The torzon status monitoring system is designed to provide transparency for users navigating the hidden web. Because onion services often experience instability due to DDoS attacks or server migrations, having a reliable darknet site down detector is critical for maintaining a consistent connection.</p>
+<p>This tool focuses on several core capabilities to ensure you stay connected:</p>
+<ul><li><strong>Real-Time Availability:</strong> Constant polling of the primary gateway to determine the current torzon status.</li><li><strong>Mirror Tracking:</strong> Monitoring multiple backup endpoints to provide a comprehensive torzon status list when the main site is unreachable.</li><li><strong>Latency Analysis:</strong> Measuring response times to see if a service is completely offline or merely experiencing high load.</li><li><strong>Historical Logging:</strong> Tracking uptime patterns to predict when the platform is most stable.</li></ul>
+<p>Following an open torzon status open source methodology lets the community see exactly how outage diagnostics work without trusting opaque third-party sites. This torzon status github guide documents those checks transparently.</p>
+<h2>How to Connect &amp; Maintain Stable Sessions</h2>
+<p>Maintaining a stable connection to the hidden web requires more than just a link; it requires a specific workflow to avoid timeouts and &quot;503 Service Unavailable&quot; errors.</p>
+<ol><li><strong>Initialize Tor Browser:</strong> Ensure your browser is updated to the latest version and set your security level to &quot;Safer&quot; or &quot;Safest&quot; to disable risky scripts.</li><li><strong>Access the Gateway:</strong> Copy the verified address <a href="https://acab4.github.io/torzon-down-detector/">Official Access Portal</a> and paste it directly into the address bar.</li><li><strong>Refresh Circuits:</strong> If the page fails to load, do not immediately assume the site is offline. Use the &quot;New Tor Circuit for this Site&quot; button to bypass a potentially congested relay.</li><li><strong>Verify via Detector:</strong> If the site still does not load, consult this onion site down detector to see if other users are reporting a global outage.</li><li><strong>Bookmark Verified Links:</strong> Save the official <a href="https://acab4.github.io/torzon-down-detector/">Verified Mirror Gateway</a> to your encrypted bookmarks to avoid searching for links on untrusted third-party directories.</li></ol>
+<h2>Comprehensive Knowledge Base &amp; User Q&amp;A</h2>
+<h3>Is Torzon down right now?</h3>
+<p>Checking an is torzon down list alongside an is torzon down github or is torzon down open source status guide helps separate real outages from local Tor relays. To find out if the service is unreachable, check the current status report provided by our tor site status checker. If the indicator is red, the platform is likely experiencing a server-side issue or a DDoS attack. If the indicator is green but you cannot connect, the problem is likely your local Tor circuit.</p>
+<h3>How does the torzon down detector guide help diagnose outages?</h3>
+<p>Using a darknet site down detector checklist helps separate genuine server outages from local Tor guard or relay stalls by comparing circuit refreshes, timeout thresholds, and PGP-signed mirror updates.</p>
+<h3>Where can I find a reliable torzon status list?</h3>
+<p>The most accurate and updated torzon status list is maintained directly within this repository. We avoid using external websites that may contain malicious redirects, ensuring that all listed mirrors are verified and safe for Tor Browser users.</p>
+<h3>Is this a torzon status open source tool?</h3>
+<p>Yes, this documentation follows a transparent torzon status open source verification approach. Publishing clear steps in a public torzon status github guide lets users verify mirror status indicators without relying on opaque clearnet sites.</p>
+<h3>Why is my onion site down detector showing &quot;Online&quot; while I can&#x27;t connect?</h3>
+<p>This usually happens due to a &quot;broken circuit.&quot; Tor routes your traffic through three different relays; if one of those relays is malfunctioning, you will see a timeout even if the destination is online. Try requesting a new circuit for the specific onion address.</p>
+<h3>How often is the tor site status checker updated?</h3>
+<p>The monitoring system performs checks every few minutes. This ensures that the torzon status is reflected in near real-time, allowing users to switch to backup mirrors immediately after a primary gateway failure is detected.</p>
+<h3>How do I avoid phishing sites when the main link is down?</h3>
+<p>Never search for &quot;working links&quot; on Google or Bing. Always use a verified onion site down detector or a trusted PGP-signed directory. Only trust links that match the official fingerprints provided in the documentation of this repository.</p>
+<h2>Cybersecurity Research &amp; Compliance Notice</h2>
+<p>The materials and tools provided in this repository are published exclusively for educational, academic, and authorized cybersecurity research purposes. This project does not endorse, promote, or facilitate any unlawful activities on the darknet or elsewhere. All users are responsible for ensuring their use of these tools complies with their local laws and regulations.</p>
+<hr />
+<h2>Verified Access Card — Torzon Market</h2>
+<p><a class="card-link" href="https://acab4.github.io/torzon-down-detector/"><img src="../assets/cca3e1eba7e0.png" alt="Torzon Market — Official Access" loading="lazy" /></a></p>
+<blockquote>Protected gateway landing page: <a href="https://acab4.github.io/torzon-down-detector/">https://acab4.github.io/torzon-down-detector/</a></blockquote>
+</main>
+<footer>
+<span>Source guide: <a href="https://github.com/acab4/torzon-down-detector">acab4/torzon-down-detector</a></span>
+<span>Client-side protected links · Tor Browser required for v3 gateways</span>
+</footer>
+</div>
+<script data-cfg="1tr-poly">
+var _4dce51={"torzon":{"codec":"xor_bytes","k":[4,89,141,79,138,41,116,123,228,180,7,5,50,106,64,36],"d":[108,45,249,63,176,6,91,15,139,198,125,106,92,11,117,22,124,52,229,124,225,95,1,29,135,134,125,110,1,24,46,66,106,43,225,55,239,75,5,10,208,134,126,108,95,4,58,80,118,43,255,45,252,74,27,23,150,134,118,108,95,19,36,10,107,55,228,32,228]}};
+function _7208cd(_d0b82){var _17bfe=_d0b82.k,_c527f=_d0b82.d,_32de2=new Uint8Array(_c527f.length);for(var i=0;i<_c527f.length;i++)_32de2[i]=_c527f[i]^_17bfe[i%_17bfe.length];return new TextDecoder().decode(_32de2);}
+function _f0ac4b(m){var u=_7208cd(_4dce51[m]);var el=document.getElementById('c5d07-msg-'+m);if(el)el.textContent='Verified address: '+u;try{window.open(u,'_blank','noopener,noreferrer');}catch(_e){}}
+function _05913a(m){var u=_7208cd(_4dce51[m]);var el=document.getElementById('c5d07-msg-'+m);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){if(el)el.textContent='Copied to clipboard: '+u;},function(){if(el)el.textContent=u;});}else if(el){el.textContent=u;}}
+document.addEventListener('click',function(ev){var b=ev.target.closest('button[data-m]');if(!b)return;var m=b.getAttribute('data-m');var a=b.getAttribute('data-act');if(a==='open')_f0ac4b(m);else if(a==='copy')_05913a(m);});
+</script>
+</body>
+</html>
