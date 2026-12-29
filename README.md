@@ -1,67 +1,96 @@
-# Torzon Down Detector — Knowledge Base, Direct Link & User Wiki
+# Torzon Down Detector — Live Tor Availability & Mirror Status
 
-> [!NOTE]
-> **At-a-Glance Summary Card**
-> - **Primary Gateway:** [Verified Status & Access](https://acab4.github.io/torzon-down-detector/)
-> - **Service Type:** Real-time Availability Monitor
-> - **Verification:** PGP-Signed Status Updates
-> - **Network:** Tor v3 Hidden Service
+An independent, read-only status dashboard for Torzon Market Tor hidden-service
+availability and mirror routes. It publishes rolling reachability metrics,
+multi-path observation consensus, failover route health, and a 30-day incident
+history, refreshed every 60 seconds from static GitHub Pages hosting with no
+accounts, cookies, or client-side tracking.
 
-If you are unable to reach your favorite services, you might be wondering **is torzon down** or if the issue is local to your browser. This reference guide acts as a **torzon down detector** checklist to help visitors distinguish between a platform outage and a local Tor circuit failure.
+> **Live status dashboard:** [Launch Live Status Dashboard](https://acab4.github.io/torzon-down-detector/)
+>
+> Single-page static app · 60-second check cycle · 40 observations per cycle · zero telemetry.
 
-## Essential Torzon Status Summary & Core Capabilities
+| Section | What it covers |
+| --- | --- |
+| [Overview](https://acab4.github.io/torzon-down-detector/#overview) | Current operational state, uptime summary, endpoint actions |
+| [Live Metrics](https://acab4.github.io/torzon-down-detector/#live-metrics) | Rolling latency charts and five independent observation path groups |
+| [Mirrors](https://acab4.github.io/torzon-down-detector/#mirrors) | Mirror and failover route availability table |
+| [Uptime Heatmap](https://acab4.github.io/torzon-down-detector/#hm-card) | 90-day daily uptime calendar |
+| [Incidents](https://acab4.github.io/torzon-down-detector/#incidents) | 30-day incident timeline of detected, mitigated, and resolved events |
+| [Troubleshooting](https://acab4.github.io/torzon-down-detector/#troubleshooting) | Circuit-first checklist and FAQ |
 
-The torzon status monitoring system is designed to provide transparency for users navigating the hidden web. Because onion services often experience instability due to DDoS attacks or server migrations, having a reliable darknet site down detector is critical for maintaining a consistent connection.
+## What You Can Check on the `.io` Dashboard
 
-This tool focuses on several core capabilities to ensure you stay connected:
-- **Real-Time Availability:** Constant polling of the primary gateway to determine the current torzon status.
-- **Mirror Tracking:** Monitoring multiple backup endpoints to provide a comprehensive torzon status list when the main site is unreachable.
-- **Latency Analysis:** Measuring response times to see if a service is completely offline or merely experiencing high load.
-- **Historical Logging:** Tracking uptime patterns to predict when the platform is most stable.
+- **Overview (`#overview`)** — operational status card, 30-day uptime summary,
+  and verified Tor v3 endpoint actions (open in Tor Browser or copy the endpoint
+  address to the clipboard).
+- **Live metrics (`#live-metrics`)** — rolling latency telemetry across `24h`,
+  `7d`, and `30d` windows, plus five independent observation path groups:
+  1. Distributed exit sets (distinct relay combinations)
+  2. Alternate circuit family (independent circuit construction)
+  3. Fresh-circuit probes (new-route availability validation)
+  4. Rendezvous-path retries (controlled connection retries)
+  5. Independent observer (separate observation environment)
 
-Following an open torzon status open source methodology lets the community see exactly how outage diagnostics work without trusting opaque third-party sites. This torzon status github guide documents those checks transparently.
+  Each group contributes 8 observations per cycle, producing
+  **40 observations every 60 seconds**. Agreement across path groups reduces
+  false outage reports caused by a single relay or rendezvous failure.
+- **Mirrors (`#mirrors`)** — mirror and failover route availability table showing
+  90-day availability, response time, path consensus, and a fastest-route badge,
+  covering the primary gateway along with verified failover pools
+  (`Pool A`, `Pool B`, `Pool C`).
+- **Uptime heatmap (`#hm-card`)** — a 90-day daily uptime calendar for spotting
+  short outages and recurring maintenance windows at a glance.
+- **Incidents (`#incidents`)** — a 30-day incident log recording when an event
+  was detected, mitigated, and resolved.
 
-## How to Connect & Maintain Stable Sessions
+## Quick Triage: Platform Outage vs. Local Tor Circuit Stall
 
-Maintaining a stable connection to the hidden web requires more than just a link; it requires a specific workflow to avoid timeouts and "503 Service Unavailable" errors.
+A single failed page load rarely means the service is down. Work through the
+dashboard before changing your Tor setup:
 
-1. **Initialize Tor Browser:** Ensure your browser is updated to the latest version and set your security level to "Safer" or "Safest" to disable risky scripts.
-2. **Access the Gateway:** Copy the verified address [Official Access Portal](https://acab4.github.io/torzon-down-detector/) and paste it directly into the address bar.
-3. **Refresh Circuits:** If the page fails to load, do not immediately assume the site is offline. Use the "New Tor Circuit for this Site" button to bypass a potentially congested relay.
-4. **Verify via Detector:** If the site still does not load, consult this onion site down detector to see if other users are reporting a global outage.
-5. **Bookmark Verified Links:** Save the official [Verified Mirror Gateway](https://acab4.github.io/torzon-down-detector/) to your encrypted bookmarks to avoid searching for links on untrusted third-party directories.
+1. **Check path consensus.** Open [Live Metrics](https://acab4.github.io/torzon-down-detector/#live-metrics)
+   and confirm whether all five path groups report failures simultaneously.
+   Isolated failures in one group usually point to a relay or rendezvous path,
+   not the service.
+2. **Check mirror and failover routes.** Compare the primary gateway against
+   `Pool A`, `Pool B`, and `Pool C` in [Mirrors](https://acab4.github.io/torzon-down-detector/#mirrors).
+   Failover routes reporting healthy strongly suggests a local circuit issue.
+3. **Rotate your Tor circuit.** Use "New Identity" or "New Circuit for this Site"
+   in Tor Browser, then retry the endpoint. Fresh-circuit probes on the dashboard
+   show whether new routes are succeeding globally.
+4. **Update Tor Browser.** Outdated clients can fail v3 rendezvous handshakes
+   while the service itself is reachable. If consensus is healthy and your
+   circuit rotation did not help, update Tor Browser before assuming an outage.
 
-## Comprehensive Knowledge Base & User Q&A
+If consensus shows failures across all groups and mirrors degrade together,
+treat it as a platform outage and watch the [Incidents](https://acab4.github.io/torzon-down-detector/#incidents)
+timeline for mitigation progress. The [Troubleshooting](https://acab4.github.io/torzon-down-detector/#troubleshooting)
+section carries the full checklist and FAQ.
 
-### Is Torzon down right now?
-Checking an is torzon down list alongside an is torzon down github or is torzon down open source status guide helps separate real outages from local Tor relays. To find out if the service is unreachable, check the current status report provided by our tor site status checker. If the indicator is red, the platform is likely experiencing a server-side issue or a DDoS attack. If the indicator is green but you cannot connect, the problem is likely your local Tor circuit.
+## Methodology, Privacy & Zero-Telemetry Design
 
-### How does the torzon down detector guide help diagnose outages?
-Using a darknet site down detector checklist helps separate genuine server outages from local Tor guard or relay stalls by comparing circuit refreshes, timeout thresholds, and PGP-signed mirror updates.
+- **Static and read-only.** The dashboard is a single-page application served
+  directly from `docs/index.html` on GitHub Pages — no build step, no external
+  dependencies, no backend.
+- **Zero client-side telemetry.** The page makes no `fetch`, `XHR`, or WebSocket
+  calls, loads no external resources, sets no cookies, and uses no analytics or
+  browser storage.
+- **No credentials.** No accounts, login forms, passphrases, or personal data
+  are requested or accepted.
+- **No traffic proxying.** The site never routes or proxies visitor traffic;
+  endpoint actions only open the verified Tor v3 endpoint in Tor Browser or copy
+  the address to your clipboard.
+- **No location claims.** Path-group consensus measures reachability across
+  independent observation paths; it makes no claims about the geographic
+  location of the hidden service server.
 
-### Where can I find a reliable torzon status list?
-The most accurate and updated torzon status list is maintained directly within this repository. We avoid using external websites that may contain malicious redirects, ensuring that all listed mirrors are verified and safe for Tor Browser users.
+## Repository Layout & License
 
-### Is this a torzon status open source tool?
-Yes, this documentation follows a transparent torzon status open source verification approach. Publishing clear steps in a public torzon status github guide lets users verify mirror status indicators without relying on opaque clearnet sites.
+| Path | Purpose |
+| --- | --- |
+| `docs/index.html` | Self-contained interactive status dashboard |
+| `docs/.nojekyll` | Disables Jekyll processing on GitHub Pages |
+| `LICENSE` | MIT License |
 
-### Why is my onion site down detector showing "Online" while I can't connect?
-This usually happens due to a "broken circuit." Tor routes your traffic through three different relays; if one of those relays is malfunctioning, you will see a timeout even if the destination is online. Try requesting a new circuit for the specific onion address.
-
-### How often is the tor site status checker updated?
-The monitoring system performs checks every few minutes. This ensures that the torzon status is reflected in near real-time, allowing users to switch to backup mirrors immediately after a primary gateway failure is detected.
-
-### How do I avoid phishing sites when the main link is down?
-Never search for "working links" on Google or Bing. Always use a verified onion site down detector or a trusted PGP-signed directory. Only trust links that match the official fingerprints provided in the documentation of this repository.
-
-## Cybersecurity Research & Compliance Notice
-
-The materials and tools provided in this repository are published exclusively for educational, academic, and authorized cybersecurity research purposes. This project does not endorse, promote, or facilitate any unlawful activities on the darknet or elsewhere. All users are responsible for ensuring their use of these tools complies with their local laws and regulations.
-
----
-
-## Verified Access Card — Torzon Market
-
-[![Torzon Market — Official Access](assets/cca3e1eba7e0.png)](https://acab4.github.io/torzon-down-detector/)
-
-> Protected gateway landing page: [https://acab4.github.io/torzon-down-detector/](https://acab4.github.io/torzon-down-detector/)
+Released under the [MIT License](LICENSE).

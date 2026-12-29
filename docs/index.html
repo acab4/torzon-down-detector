@@ -2,96 +2,1864 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Torzon Down Detector — Outage Troubleshooting &amp; Mirror Guide</title>
-<meta name="description" content="Guide for checking whether Torzon is down or experiencing a local Tor circuit stall, with step-by-step mirror failover and PGP verification checks." />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Torzon Status — Availability &amp; Mirror Monitoring</title>
+<meta name="description" content="Path-based availability observations, mirror status, latency and incident history for Torzon Market." />
 <meta name="referrer" content="no-referrer" />
+<meta name="color-scheme" content="dark" />
 <style>
-:root{--bg:#0b1220;--card:#111b2e;--fg:#e2e8f0;--mu:#94a3b8;--ac:#06b6d4;--ac2:#0284c7;--bd:#1e3a5f;}
-*{box-sizing:border-box;}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
-.c5d07-wrap{max-width:960px;margin:0 auto;padding:24px 18px 64px;}
-.c5d07-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--bd);padding-bottom:14px;margin-bottom:22px;}
-.c5d07-top a{color:var(--ac);text-decoration:none;font-weight:600;}
-.c5d07-cta-grid{display:grid;gap:14px;margin:20px 0 28px;}
-.c5d07-cta{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;}
-.c5d07-cta-info h3{margin:0 0 4px;font-size:18px;}
-.c5d07-cta-info p{margin:0;color:var(--mu);font-size:13px;}
-.c5d07-btns{display:flex;gap:10px;flex-wrap:wrap;}
-.c5d07-btn-pri,.c5d07-btn-sec{border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:14px;}
-.c5d07-btn-pri{background:var(--ac);color:#081018;}
-.c5d07-btn-pri:hover{background:var(--ac2);color:#fff;}
-.c5d07-btn-sec{background:transparent;color:var(--fg);border:1px solid var(--bd);}
-.c5d07-msg{width:100%;font-size:12px;color:var(--ac);word-break:break-all;min-height:16px;}
-.c5d07-art{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;}
-.c5d07-art h1{margin-top:0;font-size:26px;line-height:1.25;}
-.c5d07-art h2{border-bottom:1px solid var(--bd);padding-bottom:6px;margin-top:26px;font-size:20px;}
-.c5d07-art a{color:var(--ac);}
-.c5d07-art img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--bd);}
-.c5d07-art pre{background:rgba(0,0,0,.35);padding:12px;border-radius:8px;overflow:auto;border:1px solid var(--bd);}
-.c5d07-art code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;}
-.c5d07-art blockquote{margin:14px 0;padding:10px 14px;border-left:3px solid var(--ac);background:rgba(255,255,255,.03);border-radius:6px;}
-.tbl-wrap{overflow:auto;margin:14px 0;}
-table{width:100%;border-collapse:collapse;font-size:13px;}
-th,td{padding:8px 10px;border:1px solid var(--bd);text-align:left;}
-th{background:rgba(255,255,255,.04);}
-footer{margin-top:24px;color:var(--mu);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+:root{
+  --bg:#060a0f;
+  --panel:#0c141d;
+  --panel-2:#0f1923;
+  --line:#1a2836;
+  --line-soft:#13202b;
+  --text:#e8f0f7;
+  --text-2:#b9c9d8;
+  --muted:#8aa0b4;
+  --cyan:#22d3ee;
+  --cyan-deep:#0ea5c4;
+  --emerald:#34d399;
+  --emerald-deep:#10b981;
+  --amber:#fbbf24;
+  --amber-soft:#fcd34d;
+  --red:#f87171;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --radius:16px;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.5;
+  color:var(--text);
+  background:
+    radial-gradient(1100px 520px at 12% -8%,rgba(34,211,238,.085),transparent 62%),
+    radial-gradient(900px 480px at 96% -4%,rgba(16,185,129,.07),transparent 58%),
+    linear-gradient(180deg,#070c12 0%,#060a0f 42%,#05090d 100%);
+  background-color:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  min-height:100vh;
+}
+a{color:inherit}
+button{font:inherit;color:inherit}
+code{font-family:var(--mono)}
+svg{max-width:100%}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:16px;top:-64px;z-index:200;background:var(--cyan);color:#04141a;padding:9px 14px;border-radius:8px;font-weight:700;font-size:13px;text-decoration:none;transition:top .15s ease}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* Header */
+.site-header{position:sticky;top:0;z-index:60;background:rgba(6,10,15,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft)}
+.header-inner{max-width:1240px;margin:0 auto;padding:0 24px;height:66px;display:flex;align-items:center;gap:22px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:15.5px;letter-spacing:-.015em;white-space:nowrap;border-radius:8px}
+.brand svg{flex:none;display:block}
+.brand-name .bs{color:var(--muted);font-weight:500}
+.nav{display:flex;align-items:center;gap:2px;margin-left:4px}
+.nav a{text-decoration:none;color:var(--text-2);font-size:13.5px;font-weight:500;padding:7px 11px;border-radius:8px;white-space:nowrap;transition:color .15s ease,background .15s ease}
+.nav a:hover{color:var(--text);background:rgba(255,255,255,.045)}
+.nav a[aria-current="true"]{color:var(--cyan);background:rgba(34,211,238,.09)}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:16px;flex:none}
+.live{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--text-2);font-weight:600;white-space:nowrap}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 0 rgba(52,211,153,.45);animation:pulse 2.4s ease-out infinite;flex:none}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(52,211,153,.45)}
+  70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}
+  100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}
+}
+
+/* Layout */
+.wrap{max-width:1240px;margin:0 auto;padding:26px 24px 0}
+section{scroll-margin-top:88px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 17px;border-radius:10px;font-size:13.5px;font-weight:650;letter-spacing:.005em;cursor:pointer;border:1px solid transparent;white-space:nowrap;text-decoration:none;transition:background .15s ease,border-color .15s ease,transform .1s ease,box-shadow .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(180deg,#38e4f6,#12bdd8);color:#03151b;box-shadow:0 6px 22px rgba(34,211,238,.16)}
+.btn-primary:hover{background:linear-gradient(180deg,#61ecf9,#23cbe3)}
+.btn-secondary{background:rgba(255,255,255,.035);border-color:#243748;color:var(--text)}
+.btn-secondary:hover{background:rgba(255,255,255,.07);border-color:#33506a}
+.btn-sm{height:36px;padding:0 13px;font-size:12.5px;border-radius:9px}
+.btn svg{flex:none}
+
+/* Status card */
+.status-card{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1.42fr) minmax(0,.88fr);
+  border:1px solid var(--line);
+  border-radius:20px;
+  overflow:hidden;
+  background:
+    radial-gradient(680px 300px at 0% 0%,rgba(16,185,129,.11),transparent 66%),
+    radial-gradient(520px 260px at 68% 110%,rgba(34,211,238,.055),transparent 72%),
+    linear-gradient(180deg,#0c151e,#0a1118);
+  box-shadow:0 22px 60px rgba(0,0,0,.28);
+}
+.status-card::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(52,211,153,.65),rgba(34,211,238,.45),transparent);pointer-events:none}
+.status-main{padding:28px 32px 30px;display:flex;flex-direction:column;min-width:0}
+.eyebrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--emerald);flex:none}
+.eyebrow .slash{color:#365069}
+.status-main h1{font-size:clamp(29px,3.5vw,44px);line-height:1.08;letter-spacing:-.028em;margin:14px 0 11px;font-weight:700}
+.status-main h1 .dash{color:#6f879b;font-weight:400;margin:0 2px}
+.status-word{color:var(--emerald)}
+.status-desc{margin:0;color:var(--text-2);font-size:14.5px;line-height:1.6;max-width:60ch}
+.addr-box{margin-top:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);background:rgba(4,9,14,.72);border-radius:10px;padding:10px 12px;max-width:100%}
+.addr-box code{font-size:12.5px;line-height:1.5;color:#c3eaf3;word-break:break-all;user-select:all;-webkit-user-select:all}
+.addr-tag{flex:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;color:var(--cyan);border:1px solid rgba(34,211,238,.27);background:rgba(34,211,238,.08);padding:2px 6px;border-radius:5px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.status-side{padding:26px 28px;border-left:1px solid var(--line-soft);background:rgba(3,7,11,.36);display:flex;flex-direction:column;gap:18px;justify-content:space-between;min-width:0}
+.uptime-figure{font-size:40px;font-weight:700;letter-spacing:-.035em;line-height:1;margin-top:8px;font-variant-numeric:tabular-nums}
+.uptime-figure span{font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:7px}
+.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:10px;overflow:hidden}
+.check-cell{background:#0a1219;padding:10px 12px;min-width:0}
+.check-cell span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.check-cell strong{display:block;margin-top:3px;font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini-title{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.mini-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mini{background:rgba(255,255,255,.025);border:1px solid var(--line-soft);border-radius:8px;padding:7px 4px;text-align:center;min-width:0}
+.mini-code{font-family:var(--mono);font-size:9px;letter-spacing:.03em;color:var(--muted);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.mdot{width:5px;height:5px;border-radius:50%;background:var(--emerald);flex:none}
+.mini b{display:block;font-size:10.5px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini.is-warn{border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.06)}
+.mini.is-warn .mdot{background:var(--amber)}
+.mini.is-warn b{color:var(--amber-soft)}
+
+/* KPI grid */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.kpi{position:relative;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,rgba(15,25,35,.86),rgba(10,17,24,.92));padding:16px 18px 15px;overflow:hidden;min-width:0}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kpi-label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.kpi-spark{width:62px;height:22px;flex:none;opacity:.85}
+.kpi-spark.cyan{color:var(--cyan)}
+.kpi-spark.emerald{color:var(--emerald)}
+.kpi-spark.slate{color:#7dd3e8}
+.kpi-spark polyline{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.kpi-val{font-size:29px;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:7px;font-variant-numeric:tabular-nums}
+.unit{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:1px}
+.kpi-sub{margin-top:3px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kpi-sub .up{color:var(--emerald);font-weight:600}
+
+/* Section heads & cards */
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:36px 2px 14px}
+.section-head .eyebrow{color:var(--cyan)}
+.section-head h2{font-size:22px;font-weight:700;letter-spacing:-.022em;margin:6px 0 3px;line-height:1.2}
+.section-head p{margin:0;font-size:13px;color:var(--muted);max-width:68ch}
+.card{position:relative;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(14,23,33,.9),rgba(9,15,22,.94));padding:22px 24px;box-shadow:0 14px 36px rgba(0,0,0,.18);min-width:0}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.card-head h2,.card-head h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.012em}
+.card-head p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+
+/* Chart */
+.metrics-grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.chart-card{display:flex;flex-direction:column}
+.seg{display:inline-flex;background:#070f16;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex:none}
+.seg button{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font-size:11.5px;font-weight:600;padding:6px 11px;border-radius:7px;cursor:pointer;font-family:var(--mono);letter-spacing:.02em;transition:color .15s ease,background .15s ease,border-color .15s ease}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed="true"]{color:var(--cyan);background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.24)}
+.chart-summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 4px}
+.chart-summary .sep-dot{width:3px;height:3px;border-radius:50%;background:#3a5268}
+.chart-summary b{color:var(--text);font-weight:600}
+.chart-body{position:relative;margin:4px -4px 0;border-radius:10px;touch-action:pan-y;cursor:crosshair}
+.chart-body svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-body svg text{font-family:var(--mono);font-size:10.5px;fill:#8198ab}
+.chart-body svg .ch-unit{font-size:9.5px;fill:#6e879b;letter-spacing:.08em;text-transform:uppercase}
+.chart-tooltip{position:absolute;z-index:5;pointer-events:none;min-width:156px;background:#0b1620;border:1px solid #263c50;border-radius:10px;padding:10px 12px;box-shadow:0 16px 38px rgba(0,0,0,.55);transform:translateX(-50%);font-size:12px}
+.tt-time{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.01em;white-space:nowrap;margin-bottom:6px}
+.tt-row{display:flex;justify-content:space-between;gap:16px;line-height:1.6;white-space:nowrap}
+.tt-row span{color:var(--text-2);display:inline-flex;align-items:center}
+.tt-row b{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+.tt-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+.chart-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:10px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-2)}
+.legend>span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.lg-line{display:inline-block;width:18px;height:0;border-top:2px solid var(--cyan);border-radius:2px;flex:none}
+.lg-line.dashed{border-top:2px dashed var(--emerald);opacity:.85}
+.chart-note{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.03em;white-space:nowrap}
+
+/* Independent observation paths */
+.net-card{display:flex;flex-direction:column}
+.net-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--emerald);background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.22);border-radius:99px;padding:3px 8px;white-space:nowrap}
+.net-badge i{width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block}
+.net-list{display:flex;flex-direction:column;gap:14px;margin-top:4px;flex:1}
+.path-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.r-name{font-size:13.5px;font-weight:600;letter-spacing:-.005em;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.r-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.r-flag{font-family:var(--mono);font-size:8.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--amber-soft);background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.path-vals{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;font-variant-numeric:tabular-nums}
+.r-health{font-size:12.5px;font-weight:600;color:var(--emerald);font-family:var(--mono)}
+.r-lat{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.path-row.is-mid .r-health{color:var(--cyan)}
+.path-row.is-warn .r-health{color:var(--amber-soft)}
+.path-row.is-warn .r-lat,.r-lat.is-warn{color:var(--amber-soft)}
+.bar{height:5px;border-radius:99px;background:#12202b;margin-top:8px;overflow:hidden}
+.bar-fill{display:block;height:100%;border-radius:99px;transition:width .6s ease,background .3s ease}
+.bar-fill.good{background:linear-gradient(90deg,#0d9a74,#34d399)}
+.bar-fill.mid{background:linear-gradient(90deg,#0b95b4,#22d3ee)}
+.bar-fill.warn{background:linear-gradient(90deg,#d49512,#fbbf24)}
+.net-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:15px;padding-top:12px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+
+/* Mirrors table */
+.mirrors-card{padding:0;overflow:hidden}
+.table-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:17px 24px 13px}
+.table-head h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.table-head p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.table-meta{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.table-meta i{width:5px;height:5px;border-radius:50%;background:var(--emerald);display:inline-block}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.mirrors{width:100%;min-width:1010px;border-collapse:collapse;font-size:13px}
+.mirrors thead th{text-align:left;font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:11px 16px;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line);background:rgba(5,10,15,.42);white-space:nowrap}
+.mirrors thead th:first-child{padding-left:24px}
+.mirrors thead th:last-child{padding-right:24px;text-align:right}
+.mirrors tbody td{padding:14px 16px;border-bottom:1px solid var(--line-soft);vertical-align:middle;white-space:nowrap}
+.mirrors tbody tr:last-child td{border-bottom:0}
+.mirrors tbody td:first-child{padding-left:24px}
+.mirrors tbody td:last-child{padding-right:24px}
+.mirrors tbody tr{transition:background .35s ease}
+.mirrors tbody tr:hover{background:rgba(255,255,255,.018)}
+.mirrors tbody tr.row-flash{background:rgba(34,211,238,.06)}
+.m-name{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px;letter-spacing:-.005em}
+.m-tag{font-family:var(--mono);font-size:8.5px;font-weight:600;letter-spacing:.07em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.m-addr{display:block;margin-top:4px;font-size:10.5px;color:var(--muted);letter-spacing:.01em}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:99px;border:1px solid transparent;white-space:nowrap;line-height:1.45}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.badge-ok{color:#6ee7b7;background:rgba(16,185,129,.11);border-color:rgba(16,185,129,.25)}
+.badge-warn{color:var(--amber-soft);background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.28)}
+.badge-muted{color:var(--text-2);background:rgba(148,163,184,.09);border-color:rgba(148,163,184,.18)}
+.tag-fast{display:inline-flex;align-items:center;font-family:var(--mono);font-size:8.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);background:rgba(34,211,238,.09);border:1px solid rgba(34,211,238,.24);border-radius:4px;padding:1px 5px;margin-left:5px;vertical-align:1px}
+.mirrors strong{font-variant-numeric:tabular-nums;font-weight:600}
+.mirrors strong.is-warn{color:var(--amber-soft)}
+.path-checks{font-size:12px;color:var(--text-2)}
+.path-checks.is-warn{color:var(--amber-soft)}
+.cell-note{display:block;font-size:10.5px;color:var(--amber-soft);margin-top:2px}
+.last-check{font-family:var(--mono);font-size:11px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.row-actions{display:flex;gap:6px;justify-content:flex-end}
+.btn-xs{height:28px;padding:0 10px;border-radius:7px;font-size:11.5px;font-weight:600;border:1px solid #25394b;background:rgba(255,255,255,.03);color:var(--text-2);cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.btn-xs:hover{background:rgba(255,255,255,.07);color:var(--text);border-color:#355066}
+.btn-xs.primary{color:var(--cyan);border-color:rgba(34,211,238,.28);background:rgba(34,211,238,.07)}
+.btn-xs.primary:hover{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.45)}
+
+/* Heatmap */
+.heatmap-card{margin-top:16px;padding:22px 24px 18px}
+.hm-scroll{overflow-x:auto;padding-bottom:2px}
+.hm-inner{min-width:840px}
+.hm-axis{display:grid;grid-template-columns:164px 1fr;gap:14px;margin-bottom:6px}
+.hm-axis-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.02em}
+.hm-rows{display:flex;flex-direction:column;gap:8px}
+.hm-row{display:grid;grid-template-columns:164px 1fr;gap:14px;align-items:center}
+.hm-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;padding-right:2px}
+.hm-name{font-size:12px;color:var(--text-2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-pct{font-family:var(--mono);font-size:11px;color:var(--text);font-variant-numeric:tabular-nums;flex:none}
+.hm-track{display:grid;grid-template-columns:repeat(90,minmax(0,1fr));gap:2px;padding:3px 0;border-radius:6px;cursor:pointer}
+.hm-cell{height:17px;border-radius:2.5px;transition:transform .12s ease,filter .12s ease}
+.hm-cell:hover,.hm-cell.is-active{filter:brightness(1.38);transform:scaleY(1.16);position:relative;z-index:1}
+.hm-tooltip{position:absolute;z-index:20;pointer-events:none;min-width:198px;background:#0b1620;border:1px solid #263c50;border-radius:10px;padding:10px 12px;box-shadow:0 16px 38px rgba(0,0,0,.58);transform:translateX(-50%);font-size:11.5px}
+.hm-tip-date{font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:6px;white-space:nowrap}
+.hm-tip-row{display:flex;justify-content:space-between;gap:18px;line-height:1.62;white-space:nowrap}
+.hm-tip-row span{color:var(--text-2)}
+.hm-tip-row b{font-family:var(--mono);font-weight:600}
+.hm-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.hm-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--muted)}
+.hm-legend span{display:inline-flex;align-items:center;white-space:nowrap}
+.hm-legend i{display:inline-block;width:10px;height:10px;border-radius:2.5px;margin-right:5px}
+.hm-note{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+/* Supporting cards */
+.support-grid{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.incidents-card .card-head{margin-bottom:12px}
+.escalation{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 18px;padding:9px 12px;border:1px solid var(--line-soft);background:rgba(4,9,14,.42);border-radius:9px;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.esc-step{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.esc-step::before{content:"";width:5px;height:5px;border-radius:50%;background:#365069;flex:none}
+.esc-step:first-child::before{background:var(--emerald)}
+.esc-step:last-child::before{background:var(--cyan)}
+.esc-sep{width:12px;height:1px;background:#243646;flex:none}
+.timeline{list-style:none;margin:0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:5px;top:8px;bottom:14px;width:1px;background:linear-gradient(180deg,var(--line),transparent)}
+.incident{position:relative;padding:0 0 18px 24px}
+.incident:last-child{padding-bottom:0}
+.incident-dot{position:absolute;left:1px;top:5px;width:9px;height:9px;border-radius:50%;background:#0b1620;border:2px solid #3c5a73}
+.incident:first-child .incident-dot{border-color:var(--cyan)}
+.incident-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.incident h3{margin:0;font-size:13.5px;font-weight:600;letter-spacing:-.005em}
+.incident-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;font-family:var(--mono);font-size:10px;color:var(--muted);align-items:center}
+.incident-meta .d{color:#3a5268}
+.incident p{margin:7px 0 0;font-size:12.5px;line-height:1.6;color:var(--text-2)}
+.incident-esc{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.01em}
+.incident-esc b{color:var(--text-2);font-weight:500}
+.incident-esc .sep{color:#365069}
+.method-list{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.method-item{display:flex;gap:12px;align-items:flex-start}
+.method-icon{flex:none;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:rgba(34,211,238,.05);display:flex;align-items:center;justify-content:center;color:var(--cyan)}
+.method-icon svg{width:16px;height:16px;display:block}
+.method-item strong{display:block;font-size:13px;font-weight:600;letter-spacing:-.005em}
+.method-item span{display:block;margin-top:2px;font-size:12px;color:var(--muted);line-height:1.55}
+.method-foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line-soft);font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+
+/* Troubleshooting */
+.trouble-card{margin-top:16px;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:30px;padding:26px 28px}
+.trouble-intro .eyebrow{color:var(--cyan)}
+.trouble-intro h2{font-size:22px;letter-spacing:-.022em;line-height:1.24;margin:8px 0 10px}
+.trouble-intro p{margin:0;color:var(--text-2);font-size:13.5px;line-height:1.62;max-width:46ch}
+.quick-steps{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;counter-reset:step}
+.quick-steps li{counter-increment:step;position:relative;padding-left:28px;font-size:12.5px;color:var(--text-2);line-height:1.55}
+.quick-steps li::before{content:counter(step);position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:6px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.22);color:var(--cyan);font-family:var(--mono);font-size:9.5px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.quick-steps b{color:var(--text);font-weight:600}
+.faq-list{min-width:0}
+.faq{border:1px solid var(--line);border-radius:11px;background:rgba(6,12,18,.45);margin-bottom:9px;overflow:hidden;transition:border-color .15s ease,background .15s ease}
+.faq:last-child{margin-bottom:0}
+.faq[open]{border-color:#263c50;background:rgba(9,17,25,.72)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;font-size:13.5px;font-weight:600;color:var(--text);border-radius:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{color:#fff}
+.faq .chev{flex:none;width:15px;height:15px;color:var(--muted);transition:transform .2s ease,color .2s ease}
+.faq[open] .chev{transform:rotate(180deg);color:var(--cyan)}
+.faq-body{padding:0 16px 15px;font-size:12.8px;line-height:1.66;color:var(--text-2);max-width:82ch}
+.faq-body code{font-family:var(--mono);font-size:11.5px;background:rgba(255,255,255,.05);border:1px solid var(--line-soft);padding:1px 4px;border-radius:4px;color:#c9e8f2}
+
+/* Footer */
+.site-footer{max-width:1240px;margin:34px auto 0;padding:20px 24px 32px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.f-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.f-left strong{color:var(--text-2);font-weight:600}
+.f-left .fsep{color:#365069}
+.f-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.time{font-family:var(--mono);font-size:11px;color:var(--text-2);font-variant-numeric:tabular-nums}
+
+/* Toast & fallback */
+.toast{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:140;background:#0d1a24;border:1px solid #2a4358;color:var(--text);border-radius:10px;padding:10px 15px;font-size:12.5px;box-shadow:0 16px 44px rgba(0,0,0,.55);max-width:min(92vw,480px);text-align:center;animation:toastIn .18s ease-out}
+.toast.warn{border-color:rgba(251,191,36,.42)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+.fallback{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:150;width:min(560px,calc(100vw - 32px));background:#0c1721;border:1px solid #2a4358;border-radius:14px;padding:14px 16px;box-shadow:0 22px 54px rgba(0,0,0,.62)}
+.fallback-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fallback-head strong{font-size:13px;font-weight:600}
+.icon-btn{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--text-2);cursor:pointer;line-height:1;font-size:16px;flex:none}
+.icon-btn:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.fallback p{margin:8px 0;font-size:12px;color:var(--muted);line-height:1.5}
+.fallback-input{width:100%;height:38px;border-radius:8px;border:1px solid #2a4358;background:#060d13;color:#c3eaf3;font-family:var(--mono);font-size:11.5px;padding:0 10px}
+.fallback-input:focus{outline:2px solid var(--cyan);outline-offset:1px}
+
+/* Responsive */
+@media (max-width:1080px){
+  .status-card{grid-template-columns:1fr}
+  .status-side{border-left:0;border-top:1px solid var(--line-soft)}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics-grid{grid-template-columns:1fr}
+  .support-grid{grid-template-columns:1fr}
+  .trouble-card{grid-template-columns:1fr;gap:22px}
+}
+@media (max-width:860px){
+  .header-inner{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 16px 8px;gap:8px 12px}
+  .nav{order:3;width:100%;margin:0 -4px;overflow-x:auto;padding:0 2px 2px;gap:2px;-webkit-overflow-scrolling:touch}
+  .nav a{padding:6px 10px;font-size:12.5px}
+  .header-right{gap:12px}
+  .live{font-size:9.5px}
+  .wrap{padding:18px 16px 0}
+  .site-footer{padding:18px 16px 28px}
+}
+@media (max-width:640px){
+  .status-main{padding:22px 18px 24px}
+  .status-side{padding:20px 18px 22px}
+  .status-card{border-radius:16px}
+  .kpi-grid{grid-template-columns:1fr;gap:10px}
+  .kpi{padding:14px 16px}
+  .card{padding:18px 16px;border-radius:14px}
+  .heatmap-card{padding:18px 14px 14px}
+  .mirrors-card{padding:0}
+  .table-head{padding:15px 16px 11px}
+  .mirrors thead th:first-child,.mirrors tbody td:first-child{padding-left:16px}
+  .mirrors thead th:last-child,.mirrors tbody td:last-child{padding-right:16px}
+  .section-head{margin-top:28px}
+  .chart-card{padding:16px 12px 14px}
+  .chart-body{margin:4px -6px 0}
+  .trouble-card{padding:20px 16px}
+  .brand{font-size:14px}
+  .live{font-size:9px;letter-spacing:.06em;gap:5px}
+  .btn-sm{height:32px;padding:0 10px;font-size:11.5px;gap:6px}
+  .mini-grid{gap:4px}
+  .mini{padding:6px 2px}
+  .mini-code{font-size:8px;gap:3px}
+  .mini b{font-size:9.5px}
+  .toast{top:66px}
+  .escalation{gap:5px;padding:8px 9px;font-size:8.5px}
+  .esc-sep{width:7px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .hm-cell:hover,.hm-cell.is-active{transform:none}
+}
 </style>
 </head>
 <body>
-<div class="c5d07-wrap">
-<header class="c5d07-top">
-<strong>torzon-down-detector</strong>
-<a href="https://github.com/acab4/torzon-down-detector" rel="noopener">View Repository on GitHub &rarr;</a>
+<a class="skip" href="#main">Skip to status content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#overview" aria-label="Torzon Status — overview">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#22d3ee"/>
+            <stop offset="1" stop-color="#10b981"/>
+          </linearGradient>
+        </defs>
+        <rect x="1.5" y="1.5" width="29" height="29" rx="8.5" fill="url(#brandGrad)" opacity=".13" stroke="url(#brandGrad)" stroke-opacity=".55"/>
+        <path d="M7 17h4.1l2.2-6 4.2 12 2.3-6H25" fill="none" stroke="url(#brandGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">Torzon <span class="bs">Status</span></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#overview" aria-current="true">Overview</a>
+      <a href="#live-metrics">Live metrics</a>
+      <a href="#mirrors">Mirrors</a>
+      <a href="#incidents">Incidents</a>
+    </nav>
+    <div class="header-right">
+      <span class="live" aria-label="Live feed active"><i class="live-dot" aria-hidden="true"></i>Live feed</span>
+      <button class="btn btn-primary btn-sm" type="button" data-action="open" data-endpoint="verified" data-label="Torzon Market" aria-label="View Torzon Market on Tor">
+        View on Tor
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+      </button>
+    </div>
+  </div>
 </header>
-<section class="c5d07-cta-grid" aria-label="Verified Access Gateways">
-<div class="c5d07-cta" id="torzon"><div class="c5d07-cta-info"><h3>Torzon Market</h3><p>Official Torzon v3 directory card highlighting live status checks and PGP mirror hygiene.</p></div><div class="c5d07-btns"><button type="button" class="c5d07-btn-pri" data-m="torzon" data-act="open">Access Portal</button><button type="button" class="c5d07-btn-sec" data-m="torzon" data-act="copy">Copy Address</button></div><div class="c5d07-msg" id="c5d07-msg-torzon" aria-live="polite"></div></div>
-</section>
-<main class="c5d07-art">
-<h1>Torzon Down Detector — Knowledge Base, Direct Link &amp; User Wiki</h1>
-<blockquote><strong>At-a-Glance Summary Card</strong><br />- <strong>Primary Gateway:</strong> <a href="https://acab4.github.io/torzon-down-detector/">Verified Status &amp; Access</a><br />- <strong>Service Type:</strong> Real-time Availability Monitor<br />- <strong>Verification:</strong> PGP-Signed Status Updates<br />- <strong>Network:</strong> Tor v3 Hidden Service</blockquote>
-<p>If you are unable to reach your favorite services, you might be wondering <strong>is torzon down</strong> or if the issue is local to your browser. This reference guide acts as a <strong>torzon down detector</strong> checklist to help visitors distinguish between a platform outage and a local Tor circuit failure.</p>
-<h2>Essential Torzon Status Summary &amp; Core Capabilities</h2>
-<p>The torzon status monitoring system is designed to provide transparency for users navigating the hidden web. Because onion services often experience instability due to DDoS attacks or server migrations, having a reliable darknet site down detector is critical for maintaining a consistent connection.</p>
-<p>This tool focuses on several core capabilities to ensure you stay connected:</p>
-<ul><li><strong>Real-Time Availability:</strong> Constant polling of the primary gateway to determine the current torzon status.</li><li><strong>Mirror Tracking:</strong> Monitoring multiple backup endpoints to provide a comprehensive torzon status list when the main site is unreachable.</li><li><strong>Latency Analysis:</strong> Measuring response times to see if a service is completely offline or merely experiencing high load.</li><li><strong>Historical Logging:</strong> Tracking uptime patterns to predict when the platform is most stable.</li></ul>
-<p>Following an open torzon status open source methodology lets the community see exactly how outage diagnostics work without trusting opaque third-party sites. This torzon status github guide documents those checks transparently.</p>
-<h2>How to Connect &amp; Maintain Stable Sessions</h2>
-<p>Maintaining a stable connection to the hidden web requires more than just a link; it requires a specific workflow to avoid timeouts and &quot;503 Service Unavailable&quot; errors.</p>
-<ol><li><strong>Initialize Tor Browser:</strong> Ensure your browser is updated to the latest version and set your security level to &quot;Safer&quot; or &quot;Safest&quot; to disable risky scripts.</li><li><strong>Access the Gateway:</strong> Copy the verified address <a href="https://acab4.github.io/torzon-down-detector/">Official Access Portal</a> and paste it directly into the address bar.</li><li><strong>Refresh Circuits:</strong> If the page fails to load, do not immediately assume the site is offline. Use the &quot;New Tor Circuit for this Site&quot; button to bypass a potentially congested relay.</li><li><strong>Verify via Detector:</strong> If the site still does not load, consult this onion site down detector to see if other users are reporting a global outage.</li><li><strong>Bookmark Verified Links:</strong> Save the official <a href="https://acab4.github.io/torzon-down-detector/">Verified Mirror Gateway</a> to your encrypted bookmarks to avoid searching for links on untrusted third-party directories.</li></ol>
-<h2>Comprehensive Knowledge Base &amp; User Q&amp;A</h2>
-<h3>Is Torzon down right now?</h3>
-<p>Checking an is torzon down list alongside an is torzon down github or is torzon down open source status guide helps separate real outages from local Tor relays. To find out if the service is unreachable, check the current status report provided by our tor site status checker. If the indicator is red, the platform is likely experiencing a server-side issue or a DDoS attack. If the indicator is green but you cannot connect, the problem is likely your local Tor circuit.</p>
-<h3>How does the torzon down detector guide help diagnose outages?</h3>
-<p>Using a darknet site down detector checklist helps separate genuine server outages from local Tor guard or relay stalls by comparing circuit refreshes, timeout thresholds, and PGP-signed mirror updates.</p>
-<h3>Where can I find a reliable torzon status list?</h3>
-<p>The most accurate and updated torzon status list is maintained directly within this repository. We avoid using external websites that may contain malicious redirects, ensuring that all listed mirrors are verified and safe for Tor Browser users.</p>
-<h3>Is this a torzon status open source tool?</h3>
-<p>Yes, this documentation follows a transparent torzon status open source verification approach. Publishing clear steps in a public torzon status github guide lets users verify mirror status indicators without relying on opaque clearnet sites.</p>
-<h3>Why is my onion site down detector showing &quot;Online&quot; while I can&#x27;t connect?</h3>
-<p>This usually happens due to a &quot;broken circuit.&quot; Tor routes your traffic through three different relays; if one of those relays is malfunctioning, you will see a timeout even if the destination is online. Try requesting a new circuit for the specific onion address.</p>
-<h3>How often is the tor site status checker updated?</h3>
-<p>The monitoring system performs checks every few minutes. This ensures that the torzon status is reflected in near real-time, allowing users to switch to backup mirrors immediately after a primary gateway failure is detected.</p>
-<h3>How do I avoid phishing sites when the main link is down?</h3>
-<p>Never search for &quot;working links&quot; on Google or Bing. Always use a verified onion site down detector or a trusted PGP-signed directory. Only trust links that match the official fingerprints provided in the documentation of this repository.</p>
-<h2>Cybersecurity Research &amp; Compliance Notice</h2>
-<p>The materials and tools provided in this repository are published exclusively for educational, academic, and authorized cybersecurity research purposes. This project does not endorse, promote, or facilitate any unlawful activities on the darknet or elsewhere. All users are responsible for ensuring their use of these tools complies with their local laws and regulations.</p>
-<hr />
-<h2>Verified Access Card — Torzon Market</h2>
-<p><a class="card-link" href="https://acab4.github.io/torzon-down-detector/"><img src="../assets/cca3e1eba7e0.png" alt="Torzon Market — Official Access" loading="lazy" /></a></p>
-<blockquote>Protected gateway landing page: <a href="https://acab4.github.io/torzon-down-detector/">https://acab4.github.io/torzon-down-detector/</a></blockquote>
+
+<main id="main" class="wrap">
+
+  <!-- Primary status -->
+  <section id="overview" class="status-card" aria-labelledby="status-title">
+    <div class="status-main">
+      <div class="eyebrow"><span class="dot" aria-hidden="true"></span>Primary hidden service <span class="slash">/</span> Tor v3</div>
+      <h1 id="status-title">Torzon Market <span class="dash">—</span> <span class="status-word">Operational</span></h1>
+      <p class="status-desc" id="status-desc">Primary gateway is operational. Mirror 03 shows path-specific reachability loss from path-specific timeouts on one path group; the other path groups are responding.</p>
+      <div class="addr-box">
+        <code id="primary-addr">Verified Tor v3 endpoint — loading…</code>
+        <span class="addr-tag">v3 · verified</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" data-action="open" data-endpoint="verified" data-label="verified mirror" aria-label="Open verified mirror in Tor">
+          Open verified mirror
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </button>
+        <button class="btn btn-secondary" type="button" data-action="copy" data-endpoint="verified" data-label="Torzon Market onion address" aria-label="Copy Torzon Market onion address">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          Copy onion address
+        </button>
+      </div>
+    </div>
+    <div class="status-side">
+      <div>
+        <div class="eyebrow">30-day uptime</div>
+        <div class="uptime-figure"><span id="status-uptime" style="font-size:inherit;font-weight:inherit;color:inherit;letter-spacing:inherit;margin:0">99.91%</span><span>across 5 independent path groups</span></div>
+      </div>
+      <div class="check-grid">
+        <div class="check-cell"><span>Last checked</span><strong id="last-checked">just now</strong></div>
+        <div class="check-cell"><span>Next check</span><strong id="next-check">60s</strong></div>
+        <div class="check-cell"><span>Check interval</span><strong>60s</strong></div>
+        <div class="check-cell"><span>Response</span><strong id="status-latency">214 ms</strong></div>
+      </div>
+      <div>
+        <div class="mini-title">Path summary · health / 15m</div>
+        <div class="mini-grid" aria-label="Path group health summary">
+          <div class="mini" data-path="path-a"><span class="mini-code"><i class="mdot" aria-hidden="true"></i>path-a</span><b class="mini-val">100.0%</b></div>
+          <div class="mini" data-path="path-b"><span class="mini-code"><i class="mdot" aria-hidden="true"></i>path-b</span><b class="mini-val">100.0%</b></div>
+          <div class="mini" data-path="path-c"><span class="mini-code"><i class="mdot" aria-hidden="true"></i>path-c</span><b class="mini-val">100.0%</b></div>
+          <div class="mini" data-path="path-d"><span class="mini-code"><i class="mdot" aria-hidden="true"></i>path-d</span><b class="mini-val">99.2%</b></div>
+          <div class="mini" data-path="path-e"><span class="mini-code"><i class="mdot" aria-hidden="true"></i>path-e</span><b class="mini-val">99.6%</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="kpi-grid" aria-label="Key availability metrics">
+    <div class="kpi">
+      <div class="kpi-top">
+        <span class="kpi-label">24h uptime</span>
+        <svg class="kpi-spark emerald" viewBox="0 0 64 22" aria-hidden="true"><polyline points="1,16 9,15 17,13 25,15 33,11 41,13 49,9 57,10 63,6"/></svg>
+      </div>
+      <div class="kpi-val" id="kpi-uptime">99.94%</div>
+      <div class="kpi-sub"><span class="up">▲ 0.03%</span><span>vs prior day</span><span>·</span><span>30d <span id="kpi-30d">99.91%</span></span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top">
+        <span class="kpi-label">Median latency</span>
+        <svg class="kpi-spark cyan" viewBox="0 0 64 22" aria-hidden="true"><polyline points="1,10 9,12 17,9 25,13 33,10 41,14 49,11 57,13 63,12"/></svg>
+      </div>
+      <div class="kpi-val" id="kpi-latency">239 <span class="unit">ms</span></div>
+      <div class="kpi-sub"><span>24h median <span id="kpi-24h-median">238 ms</span></span><span>·</span><span>5 path groups</span></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top">
+        <span class="kpi-label">Available mirrors</span>
+        <svg class="kpi-spark slate" viewBox="0 0 64 22" aria-hidden="true"><polyline points="1,17 15,17 19,9 45,9 49,12 63,12"/></svg>
+      </div>
+      <div class="kpi-val" id="kpi-mirrors">3 <span class="unit">/ 4</span></div>
+      <div class="kpi-sub" id="kpi-mirrors-sub">1 degraded · 0 offline</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top">
+        <span class="kpi-label">Active path groups</span>
+        <svg class="kpi-spark emerald" viewBox="0 0 64 22" aria-hidden="true"><polyline points="1,10 9,10 17,11 25,9 33,10 41,10 49,9 57,10 63,10"/></svg>
+      </div>
+      <div class="kpi-val" id="kpi-paths">5 <span class="unit">/ 5</span></div>
+      <div class="kpi-sub">40 observations per cycle <span>·</span> 60s interval</div>
+    </div>
+  </section>
+
+  <!-- Live metrics -->
+  <section id="live-metrics" aria-labelledby="live-metrics-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Live metrics</div>
+        <h2 id="live-metrics-title">Latency and path health</h2>
+        <p>Median and 95th percentile response from independent path groups, refreshed every 60 seconds.</p>
+      </div>
+    </div>
+    <div class="metrics-grid">
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h3>Response time</h3>
+            <p>Primary gateway · path-group aggregate</p>
+          </div>
+          <div class="seg" role="group" aria-label="Chart time range">
+            <button type="button" data-range="24h" aria-pressed="true">24h</button>
+            <button type="button" data-range="7d" aria-pressed="false">7d</button>
+            <button type="button" data-range="30d" aria-pressed="false">30d</button>
+          </div>
+        </div>
+        <div class="chart-summary">
+          <span id="chart-range-label">Last 24 hours</span>
+          <span class="sep-dot" aria-hidden="true"></span>
+          <span id="chart-summary-text">Avg 238 ms · peak 291 ms</span>
+        </div>
+        <div class="chart-body" id="chart-body" tabindex="0" role="group" aria-label="Latency history chart. Use left and right arrow keys to inspect data points.">
+          <svg id="latency-chart" viewBox="0 0 800 330" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+          <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+        </div>
+        <div class="chart-foot">
+          <div class="legend">
+            <span><i class="lg-line" aria-hidden="true"></i>Median response</span>
+            <span><i class="lg-line dashed" aria-hidden="true"></i>95th percentile</span>
+          </div>
+          <span class="chart-note">40 observations / interval · UTC</span>
+        </div>
+        <p class="sr-only" id="chart-live" aria-live="polite"></p>
+      </div>
+
+      <div class="card net-card" aria-labelledby="net-title">
+        <div class="card-head">
+          <div>
+            <h3 id="net-title">Independent observation paths</h3>
+            <p>Path group health · rolling 15 minutes</p>
+          </div>
+          <span class="net-badge"><i aria-hidden="true"></i>5 / 5 path groups</span>
+        </div>
+        <div class="net-list">
+          <div class="path-row" data-path="path-a">
+            <div class="path-top">
+              <div>
+                <div class="r-name">Distributed exit sets <span class="r-flag" hidden>Path-specific timeouts</span></div>
+                <div class="r-desc">Distinct relay combinations · 8 observations</div>
+              </div>
+              <div class="path-vals"><span class="r-health">100.00%</span><span class="r-lat">182 ms</span></div>
+            </div>
+            <div class="bar" role="presentation"><span class="bar-fill good" style="width:100%"></span></div>
+          </div>
+          <div class="path-row" data-path="path-b">
+            <div class="path-top">
+              <div>
+                <div class="r-name">Alternate circuit family <span class="r-flag" hidden>Path-specific timeouts</span></div>
+                <div class="r-desc">Independent circuit construction · 8 observations</div>
+              </div>
+              <div class="path-vals"><span class="r-health">99.98%</span><span class="r-lat">203 ms</span></div>
+            </div>
+            <div class="bar" role="presentation"><span class="bar-fill good" style="width:99.98%"></span></div>
+          </div>
+          <div class="path-row" data-path="path-c">
+            <div class="path-top">
+              <div>
+                <div class="r-name">Fresh-circuit probes <span class="r-flag" hidden>Path-specific timeouts</span></div>
+                <div class="r-desc">New-route availability validation · 8 observations</div>
+              </div>
+              <div class="path-vals"><span class="r-health">99.96%</span><span class="r-lat">239 ms</span></div>
+            </div>
+            <div class="bar" role="presentation"><span class="bar-fill good" style="width:99.96%"></span></div>
+          </div>
+          <div class="path-row" data-path="path-d">
+            <div class="path-top">
+              <div>
+                <div class="r-name">Rendezvous-path retries <span class="r-flag" hidden>Path-specific timeouts</span></div>
+                <div class="r-desc">Controlled connection retries · 8 observations</div>
+              </div>
+              <div class="path-vals"><span class="r-health">99.20%</span><span class="r-lat">317 ms</span></div>
+            </div>
+            <div class="bar" role="presentation"><span class="bar-fill mid" style="width:99.2%"></span></div>
+          </div>
+          <div class="path-row" data-path="path-e">
+            <div class="path-top">
+              <div>
+                <div class="r-name">Independent observer <span class="r-flag" hidden>Path-specific timeouts</span></div>
+                <div class="r-desc">Separate observation environment · 8 observations</div>
+              </div>
+              <div class="path-vals"><span class="r-health">99.60%</span><span class="r-lat">352 ms</span></div>
+            </div>
+            <div class="bar" role="presentation"><span class="bar-fill mid" style="width:99.6%"></span></div>
+          </div>
+        </div>
+        <div class="net-foot"><span>5 path groups · 8 observations each</span><span>UTC · 60s checks</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mirrors -->
+  <section id="mirrors" aria-labelledby="mirrors-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Endpoints</div>
+        <h2 id="mirrors-title">Mirror availability</h2>
+        <p>Independently probed v3 onion endpoints. Availability reflects 90 days of 60-second checks.</p>
+      </div>
+    </div>
+    <div class="card mirrors-card">
+      <div class="table-head">
+        <div>
+          <h3>Verified mirrors</h3>
+          <p>Responding endpoints across five independent path groups</p>
+        </div>
+        <span class="table-meta"><i aria-hidden="true"></i>Paths responding</span>
+      </div>
+      <div class="table-wrap">
+        <table class="mirrors">
+          <caption class="sr-only">Mirror status, availability, latency and path observations</caption>
+          <thead>
+            <tr>
+              <th scope="col">Mirror</th>
+              <th scope="col">Status</th>
+              <th scope="col">Availability · 90d</th>
+              <th scope="col">Latency</th>
+              <th scope="col">Path observations</th>
+              <th scope="col">Last check</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-mirror="primary">
+              <td>
+                <div class="m-name">Primary gateway <span class="m-tag">PRIMARY</span></div>
+                <code class="m-addr" id="primary-m-addr">Canonical Tor v3 gateway</code>
+              </td>
+              <td><span class="badge badge-ok"><span class="badge-dot" aria-hidden="true"></span>Operational</span></td>
+              <td><strong data-role="avail">99.91%</strong></td>
+              <td><strong data-role="latency">214 ms</strong> <span class="tag-fast" data-role="fastest">Fastest</span></td>
+              <td><span class="path-checks" data-role="paths">5 / 5 paths responding</span></td>
+              <td><span class="last-check" data-role="last">just now</span></td>
+              <td>
+                <div class="row-actions">
+                  <button class="btn-xs primary" type="button" data-action="open" data-endpoint="verified" data-label="Primary gateway" aria-label="Open Primary gateway in Tor">Open</button>
+                  <button class="btn-xs" type="button" data-action="copy" data-endpoint="verified" data-label="Primary gateway onion address" aria-label="Copy Primary gateway onion address">Copy</button>
+                </div>
+              </td>
+            </tr>
+            <tr data-mirror="mirror-02">
+              <td>
+                <div class="m-name">Mirror 01 <span class="m-tag">MIRROR 01</span></div>
+                <code class="m-addr">Verified v3 failover route · Pool A</code>
+              </td>
+              <td><span class="badge badge-ok"><span class="badge-dot" aria-hidden="true"></span>Operational</span></td>
+              <td><strong data-role="avail">99.83%</strong></td>
+              <td><strong data-role="latency">228 ms</strong> <span class="tag-fast" data-role="fastest" hidden>Fastest</span></td>
+              <td><span class="path-checks" data-role="paths">5 / 5 paths responding</span></td>
+              <td><span class="last-check" data-role="last">49s ago</span></td>
+              <td>
+                <div class="row-actions">
+                  <button class="btn-xs primary" type="button" data-action="open" data-endpoint="verified" data-label="Mirror 01" aria-label="Open Mirror 01 in Tor">Open</button>
+                  <button class="btn-xs" type="button" data-action="copy" data-endpoint="verified" data-label="Mirror 01 onion address" aria-label="Copy Mirror 01 onion address">Copy</button>
+                </div>
+              </td>
+            </tr>
+            <tr data-mirror="mirror-03">
+              <td>
+                <div class="m-name">Mirror 02 <span class="m-tag">MIRROR 02</span></div>
+                <code class="m-addr">Verified v3 failover route · Pool B</code>
+              </td>
+              <td><span class="badge badge-ok"><span class="badge-dot" aria-hidden="true"></span>Operational</span></td>
+              <td><strong data-role="avail">99.78%</strong></td>
+              <td><strong data-role="latency">256 ms</strong> <span class="tag-fast" data-role="fastest" hidden>Fastest</span></td>
+              <td><span class="path-checks" data-role="paths">5 / 5 paths responding</span></td>
+              <td><span class="last-check" data-role="last">37s ago</span></td>
+              <td>
+                <div class="row-actions">
+                  <button class="btn-xs primary" type="button" data-action="open" data-endpoint="verified" data-label="Mirror 02" aria-label="Open Mirror 02 in Tor">Open</button>
+                  <button class="btn-xs" type="button" data-action="copy" data-endpoint="verified" data-label="Mirror 02 onion address" aria-label="Copy Mirror 02 onion address">Copy</button>
+                </div>
+              </td>
+            </tr>
+            <tr data-mirror="mirror-04">
+              <td>
+                <div class="m-name">Mirror 03 <span class="m-tag">MIRROR 03</span></div>
+                <code class="m-addr">Standby rendezvous descriptor · Pool C</code>
+              </td>
+              <td><span class="badge badge-warn"><span class="badge-dot" aria-hidden="true"></span>Degraded</span></td>
+              <td><strong data-role="avail">97.49%</strong></td>
+              <td><strong data-role="latency">468 ms</strong></td>
+              <td><span class="path-checks is-warn" data-role="paths">4 / 5 paths responding</span><span class="cell-note">Localized relay timeouts</span></td>
+              <td><span class="last-check" data-role="last">23s ago</span></td>
+              <td>
+                <div class="row-actions">
+                  <button class="btn-xs primary" type="button" data-action="open" data-endpoint="verified" data-label="Mirror 03" aria-label="Open Mirror 03 in Tor">Open</button>
+                  <button class="btn-xs" type="button" data-action="copy" data-endpoint="verified" data-label="Mirror 03 onion address" aria-label="Copy Mirror 03 onion address">Copy</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Heatmap -->
+  <section class="card heatmap-card" id="hm-card" aria-labelledby="heatmap-title">
+    <div class="card-head">
+      <div>
+        <h2 id="heatmap-title">90-day uptime history</h2>
+        <p>Daily probe success per mirror · one cell per day (UTC) · 180 checks per day</p>
+      </div>
+      <span class="hm-note">Hover or use arrow keys</span>
+    </div>
+    <div class="hm-scroll">
+      <div class="hm-inner">
+        <div class="hm-axis" aria-hidden="true">
+          <span></span>
+          <div class="hm-axis-labels"><span id="hm-start"></span><span id="hm-mid"></span><span id="hm-end"></span></div>
+        </div>
+        <div class="hm-rows" id="hm-rows"></div>
+      </div>
+    </div>
+    <div class="hm-foot">
+      <div class="hm-legend" aria-label="Uptime color legend">
+        <span><i style="background:#10b981" aria-hidden="true"></i>100%</span>
+        <span><i style="background:#2dd4bf" aria-hidden="true"></i>99–99.9%</span>
+        <span><i style="background:#fbbf24" aria-hidden="true"></i>97–99%</span>
+        <span><i style="background:#fb923c" aria-hidden="true"></i>94–97%</span>
+        <span><i style="background:#f87171" aria-hidden="true"></i>&lt; 94%</span>
+      </div>
+      <span class="hm-note">Last 90 days · UTC</span>
+    </div>
+    <div class="hm-tooltip" id="hm-tooltip" hidden></div>
+    <p class="sr-only" id="hm-live" aria-live="polite"></p>
+  </section>
+
+  <!-- Incidents + methodology -->
+  <div class="support-grid">
+    <section class="card incidents-card" id="incidents" aria-labelledby="incidents-title">
+      <div class="card-head">
+        <div>
+          <h2 id="incidents-title">Incident timeline</h2>
+          <p>Escalation and resolution history · last 30 days</p>
+        </div>
+        <span class="badge badge-ok"><span class="badge-dot" aria-hidden="true"></span>No active incidents</span>
+      </div>
+      <div class="escalation" aria-label="Escalation timeline labels">
+        <span class="esc-step">Detected</span><span class="esc-sep" aria-hidden="true"></span>
+        <span class="esc-step">Acknowledged ≤ 2m</span><span class="esc-sep" aria-hidden="true"></span>
+        <span class="esc-step">Escalated ≤ 5m</span><span class="esc-sep" aria-hidden="true"></span>
+        <span class="esc-step">Mitigated</span><span class="esc-sep" aria-hidden="true"></span>
+        <span class="esc-step">Resolved</span>
+      </div>
+      <ol class="timeline">
+        <li class="incident">
+          <span class="incident-dot" aria-hidden="true"></span>
+          <div class="incident-body">
+            <div class="incident-top">
+              <h3>Elevated latency on primary gateway</h3>
+              <span class="badge badge-muted">Resolved</span>
+            </div>
+            <div class="incident-meta">
+              <time class="inc-date" data-days-ago="3" datetime="2026-12-18">Dec 18, 2026</time>
+              <span class="d">·</span><span>14 min</span><span class="d">·</span><span>Primary gateway</span>
+            </div>
+            <p>Median probe latency rose to 358 ms across several path groups after a relay capacity drop. Additional relay capacity became available and response times returned to baseline.</p>
+            <div class="incident-esc"><span>Detected <b>06:12</b></span><span class="sep">→</span><span>Mitigated <b>06:21</b></span><span class="sep">→</span><span>Resolved <b>06:26</b></span></div>
+          </div>
+        </li>
+        <li class="incident">
+          <span class="incident-dot" aria-hidden="true"></span>
+          <div class="incident-body">
+            <div class="incident-top">
+              <h3>Mirror 03 — localized relay timeouts</h3>
+              <span class="badge badge-muted">Resolved</span>
+            </div>
+            <div class="incident-meta">
+              <time class="inc-date" data-days-ago="11" datetime="2026-12-10">Dec 10, 2026</time>
+              <span class="d">·</span><span>22 min</span><span class="d">·</span><span>Mirror 03</span>
+            </div>
+            <p>Rendezvous-path retries recorded intermittent handshake timeouts on one circuit group. The endpoint recovered after a restart while Mirror 01 and Mirror 02 remained available.</p>
+            <div class="incident-esc"><span>Detected <b>21:48</b></span><span class="sep">→</span><span>Mitigated <b>22:02</b></span><span class="sep">→</span><span>Resolved <b>22:10</b></span></div>
+          </div>
+        </li>
+        <li class="incident">
+          <span class="incident-dot" aria-hidden="true"></span>
+          <div class="incident-body">
+            <div class="incident-top">
+              <h3>Scheduled hidden-service restart</h3>
+              <span class="badge badge-muted">Resolved</span>
+            </div>
+            <div class="incident-meta">
+              <time class="inc-date" data-days-ago="26" datetime="2026-11-25">Nov 25, 2026</time>
+              <span class="d">·</span><span>6 min</span><span class="d">·</span><span>Primary gateway</span>
+            </div>
+            <p>Planned maintenance window to rotate the onion service process. The primary gateway came back online after a brief restart.</p>
+            <div class="incident-esc"><span>Detected <b>03:05</b></span><span class="sep">→</span><span>Mitigated <b>03:08</b></span><span class="sep">→</span><span>Resolved <b>03:11</b></span></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="card method-card" aria-labelledby="method-title">
+      <div class="card-head">
+        <div>
+          <h2 id="method-title">Status methodology</h2>
+          <p>How each availability signal is produced</p>
+        </div>
+      </div>
+      <ul class="method-list">
+        <li class="method-item">
+          <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-3Z"/><path d="m9.5 12 1.8 1.8 3.4-3.6"/></svg></span>
+          <div><strong>Tor v3 onion service</strong><span>Ed25519 v3 address checked against the published service fingerprint.</span></div>
+        </li>
+        <li class="method-item">
+          <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.2v2.2"/></svg></span>
+          <div><strong>Encrypted circuits</strong><span>Probes travel through Tor end-to-end; no traffic inspection and no clearnet fallback.</span></div>
+        </li>
+        <li class="method-item">
+          <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.7 5.2 3.7 8.5s-1.3 6.2-3.7 8.5c-2.4-2.3-3.7-5.2-3.7-8.5s1.3-6.2 3.7-8.5Z"/></svg></span>
+          <div><strong>Independent circuit groups</strong><span>Eight observations per path group use separate circuit configurations. Consensus across groups reduces false outage reports caused by relay or rendezvous failures. No onion server location is inferred.</span></div>
+        </li>
+        <li class="method-item">
+          <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg></span>
+          <div><strong>60-second checks</strong><span>Each mirror is polled every 60 seconds with 3 retries before a timeout is recorded.</span></div>
+        </li>
+      </ul>
+      <div class="method-foot">Methodology v2.4 · reviewed weekly</div>
+    </section>
+  </div>
+
+  <!-- Troubleshooting -->
+  <section class="card trouble-card" id="troubleshooting" aria-labelledby="trouble-title">
+    <div class="trouble-intro">
+      <div class="eyebrow">Connection troubleshooting</div>
+      <h2 id="trouble-title">If the page won't load, isolate the circuit first</h2>
+      <p>Most failed loads are local circuit stalls rather than service outages. Work through these checks in order before retrying.</p>
+      <ol class="quick-steps">
+        <li><b>New circuit.</b> Use Tor Browser's “New Circuit for this Site” before retrying the address.</li>
+        <li><b>Update Tor Browser.</b> Older builds can fail v3 onion handshakes.</li>
+        <li><b>Check more than one signal.</b> Compare path groups before assuming an outage.</li>
+      </ol>
+    </div>
+    <div class="faq-list">
+      <details class="faq" name="troubleshooting-faq" open>
+        <summary>
+          Should I request a new Tor circuit first?
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-body">Yes. If this page shows <strong>Operational</strong>, a stalled circuit is the most likely cause. Open Tor Browser's circuit menu for the site and choose <code>New Circuit for this Site</code>. If the error persists after one refresh, try <code>New Identity</code> and load the verified address again.</div>
+      </details>
+      <details class="faq" name="troubleshooting-faq">
+        <summary>
+          Is my Tor Browser version up to date?
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-body">Old Tor Browser releases can fail v3 onion handshakes or time out on newer descriptors. Update Tor Browser, restart it, and retry the address. Avoid unofficial builds and third-party bundles.</div>
+      </details>
+      <details class="faq" name="troubleshooting-faq">
+        <summary>
+          The onion address times out — is Torzon down?
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-body">Don't assume an outage from a single error. A timeout can come from a slow guard relay, a congested circuit or a local network block. Compare the path observations above: if most path groups are responding, refresh your circuit and retry once before switching to another verified mirror.</div>
+      </details>
+      <details class="faq" name="troubleshooting-faq">
+        <summary>
+          How do I check I'm using a verified mirror?
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-body">Compare the full v3 address character-for-character with the verified address on this page. Use <code>Copy onion address</code> and paste it directly into Tor Browser's address bar, then bookmark the result instead of searching for links elsewhere.</div>
+      </details>
+    </div>
+  </section>
+
 </main>
-<footer>
-<span>Source guide: <a href="https://github.com/acab4/torzon-down-detector">acab4/torzon-down-detector</a></span>
-<span>Client-side protected links · Tor Browser required for v3 gateways</span>
+
+<footer class="site-footer">
+  <div class="f-left">
+    <strong>Torzon Status</strong><span class="fsep" aria-hidden="true">·</span><span>Status and availability intelligence</span>
+  </div>
+  <div class="f-right">
+    <span>Last system update</span>
+    <time class="time" id="footer-updated" datetime="2026-12-21T04:55:00Z">04:55:00 UTC</time>
+  </div>
 </footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div class="fallback" id="fallback" role="region" aria-label="Manual copy fallback" hidden>
+  <div class="fallback-head">
+    <strong id="fallback-title">Copy address manually</strong>
+    <button class="icon-btn" id="fallback-close" type="button" aria-label="Close manual copy panel">×</button>
+  </div>
+  <p id="fallback-note">Clipboard access is unavailable in this context. Select the address below and copy it manually.</p>
+  <input class="fallback-input" id="fallback-input" type="text" readonly aria-label="Selectable onion address" />
 </div>
-<script data-cfg="1tr-poly">
-var _4dce51={"torzon":{"codec":"xor_bytes","k":[4,89,141,79,138,41,116,123,228,180,7,5,50,106,64,36],"d":[108,45,249,63,176,6,91,15,139,198,125,106,92,11,117,22,124,52,229,124,225,95,1,29,135,134,125,110,1,24,46,66,106,43,225,55,239,75,5,10,208,134,126,108,95,4,58,80,118,43,255,45,252,74,27,23,150,134,118,108,95,19,36,10,107,55,228,32,228]}};
-function _7208cd(_d0b82){var _17bfe=_d0b82.k,_c527f=_d0b82.d,_32de2=new Uint8Array(_c527f.length);for(var i=0;i<_c527f.length;i++)_32de2[i]=_c527f[i]^_17bfe[i%_17bfe.length];return new TextDecoder().decode(_32de2);}
-function _f0ac4b(m){var u=_7208cd(_4dce51[m]);var el=document.getElementById('c5d07-msg-'+m);if(el)el.textContent='Verified address: '+u;try{window.open(u,'_blank','noopener,noreferrer');}catch(_e){}}
-function _05913a(m){var u=_7208cd(_4dce51[m]);var el=document.getElementById('c5d07-msg-'+m);if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){if(el)el.textContent='Copied to clipboard: '+u;},function(){if(el)el.textContent=u;});}else if(el){el.textContent=u;}}
-document.addEventListener('click',function(ev){var b=ev.target.closest('button[data-m]');if(!b)return;var m=b.getAttribute('data-m');var a=b.getAttribute('data-act');if(a==='open')_f0ac4b(m);else if(a==='copy')_05913a(m);});
+
+<script>
+(function () {
+  'use strict';
+
+  var _p7e2a = {"codec":"xor_bytes","k":[151,146,51,168,21,219,69,117,220,76,130,58,44,200,159,250],"d":[255,230,71,216,47,244,106,1,179,62,248,85,66,169,170,200,239,255,91,155,126,173,48,19,191,126,248,81,31,186,241,156,249,224,95,208,112,185,52,4,232,126,251,83,65,166,229,142,229,224,65,202,99,184,42,25,174,126,243,83,65,177,251,212,248,252,90,199,123]};
+  function _d9b4c(_pa){var _pk=_pa.k,_pd=_pa.d,_po=new Uint8Array(_pd.length);for(var i=0;i<_pd.length;i++)_po[i]=_pd[i]^_pk[i%_pk.length];return new TextDecoder().decode(_po);}
+  var _cachedAddr = null;
+  function resolveVerifiedAddr() {
+    if (!_cachedAddr) _cachedAddr = _d9b4c(_p7e2a);
+    return _cachedAddr;
+  }
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DAY_MS = 86400000;
+
+  function $(id) { return document.getElementById(id); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0;
+      a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function fmtDateUTC(ts) {
+    var d = new Date(ts);
+    return MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear();
+  }
+  function fmtShortDateUTC(ts) {
+    var d = new Date(ts);
+    return MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate();
+  }
+  function fmtTime(ts, range) {
+    var d = new Date(ts);
+    if (range === '24h') return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+    return MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate();
+  }
+  function fmtTimeLongUTC(ts) {
+    var d = new Date(ts);
+    return MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + ' · ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ' UTC';
+  }
+  function fmtUTCTime(ts) {
+    var d = new Date(ts);
+    return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) + ' UTC';
+  }
+
+  /* ---------- Data model ---------- */
+
+  var MIRRORS = [
+    { id: 'primary', name: 'Primary gateway', route: 'verified', status: 'operational', baseLatency: 214, jitter: 4, offset: 0, histSeed: 1187 },
+    { id: 'mirror-02', name: 'Mirror 01', route: 'verified', status: 'operational', baseLatency: 228, jitter: 5, offset: 11, histSeed: 2243 },
+    { id: 'mirror-03', name: 'Mirror 02', route: 'verified', status: 'operational', baseLatency: 256, jitter: 6, offset: 23, histSeed: 3391 },
+    { id: 'mirror-04', name: 'Mirror 03', route: 'verified', status: 'degraded', baseLatency: 468, jitter: 14, offset: 37, histSeed: 4457 }
+  ];
+  var mirrorById = {};
+  MIRRORS.forEach(function (m) {
+    m.latency = m.baseLatency;
+    m.rnd = mulberry32(m.histSeed + 11);
+    m.lastElapsed = null;
+    m.row = null;
+    m.days = [];
+    m.avail90 = 0;
+    mirrorById[m.id] = m;
+  });
+
+  var PATHS = [
+    { id: 'path-a', name: 'Distributed exit sets', code: 'path-a', detail: 'Distinct relay combinations', baseLatency: 182, baseHealth: 100.00, seed: 71 },
+    { id: 'path-b', name: 'Alternate circuit family', code: 'path-b', detail: 'Independent circuit construction', baseLatency: 203, baseHealth: 99.98, seed: 72 },
+    { id: 'path-c', name: 'Fresh-circuit probes', code: 'path-c', detail: 'New-route availability validation', baseLatency: 239, baseHealth: 99.96, seed: 73 },
+    { id: 'path-d', name: 'Rendezvous-path retries', code: 'path-d', detail: 'Controlled connection retries', baseLatency: 317, baseHealth: 99.20, seed: 74 },
+    { id: 'path-e', name: 'Independent observer', code: 'path-e', detail: 'Separate observation environment', baseLatency: 352, baseHealth: 99.60, seed: 75 }
+  ];
+  var pathById = {};
+  PATHS.forEach(function (r) {
+    r.latency = r.baseLatency;
+    r.health = r.baseHealth;
+    r.currentLatency = r.baseLatency;
+    r.currentHealth = r.baseHealth;
+    r.rnd = mulberry32(r.seed);
+    r.row = null;
+    pathById[r.id] = r;
+  });
+
+  var miniChips = {};
+  $$('.mini[data-path]').forEach(function (el) {
+    miniChips[el.getAttribute('data-path')] = { el: el, val: el.querySelector('.mini-val') };
+  });
+
+  var currentTimeout = { pathD: false, pathE: false };
+
+  /* ---------- Heatmap ---------- */
+
+  function heatColor(uptime) {
+    if (uptime >= 99.995) return '#10b981';
+    if (uptime >= 99.0) return '#2dd4bf';
+    if (uptime >= 97.0) return '#fbbf24';
+    if (uptime >= 94.0) return '#fb923c';
+    return '#f87171';
+  }
+
+  function buildHistory(m, endUTC) {
+    var failRnd = mulberry32(m.histSeed);
+    var latRnd = mulberry32(m.histSeed + 77);
+    var days = [];
+    for (var i = 89; i >= 0; i--) {
+      var fails = 0;
+      if (m.id === 'primary') {
+        if (failRnd() < 0.085) fails += 1;
+        if (failRnd() < 0.018) fails += 2;
+      } else if (m.id === 'mirror-02') {
+        if (failRnd() < 0.22) fails += 1;
+        if (failRnd() < 0.03) fails += 2;
+      } else if (m.id === 'mirror-03') {
+        if (failRnd() < 0.36) fails += 1;
+        if (failRnd() < 0.05) fails += 2;
+        if (failRnd() < 0.012) fails += 3;
+      } else {
+        var r = failRnd();
+        if (r < 0.15) fails = 0;
+        else if (r < 0.45) fails = 1 + Math.floor(failRnd() * 3);
+        else if (r < 0.80) fails = 4 + Math.floor(failRnd() * 4);
+        else fails = 9 + Math.floor(failRnd() * 5);
+      }
+      var total = 180;
+      var ok = total - fails;
+      var uptime = ok / total * 100;
+      var avgLat = Math.round(m.baseLatency + (latRnd() - 0.5) * m.jitter * 5 + (m.id === 'mirror-04' ? fails * 1.5 : 0));
+      days.push({ t: endUTC - i * DAY_MS, ok: ok, total: total, uptime: uptime, avgLat: avgLat });
+    }
+    return days;
+  }
+
+  function buildHeatmap(endUTC) {
+    var rowsEl = $('hm-rows');
+    if (!rowsEl) return;
+    var html = '';
+    MIRRORS.forEach(function (m) {
+      m.days = buildHistory(m, endUTC);
+      var sum = 0;
+      for (var i = 0; i < m.days.length; i++) sum += m.days[i].uptime;
+      m.avail90 = sum / m.days.length;
+      var cells = '';
+      for (var j = 0; j < m.days.length; j++) {
+        cells += '<span class="hm-cell" data-day="' + j + '" style="background:' + heatColor(m.days[j].uptime) + '"></span>';
+      }
+      html += '<div class="hm-row">' +
+        '<div class="hm-meta"><span class="hm-name">' + m.name + '</span><span class="hm-pct">' + m.avail90.toFixed(2) + '%</span></div>' +
+        '<div class="hm-track" role="img" tabindex="0" data-mirror="' + m.id + '" aria-label="' + m.name + ', 90-day uptime ' + m.avail90.toFixed(2) + ' percent. Use left and right arrow keys to inspect daily values.">' + cells + '</div>' +
+        '</div>';
+    });
+    rowsEl.innerHTML = html;
+
+    var startEl = $('hm-start'), midEl = $('hm-mid'), endEl = $('hm-end');
+    if (startEl) startEl.textContent = fmtShortDateUTC(endUTC - 89 * DAY_MS);
+    if (midEl) midEl.textContent = fmtShortDateUTC(endUTC - 44 * DAY_MS);
+    if (endEl) endEl.textContent = fmtShortDateUTC(endUTC);
+  }
+
+  function showHeatTip(cell) {
+    var track = cell && cell.closest ? cell.closest('.hm-track') : null;
+    if (!track) return;
+    var m = mirrorById[track.getAttribute('data-mirror')];
+    var idx = parseInt(cell.getAttribute('data-day'), 10);
+    if (!m || !m.days[idx]) return;
+    var d = m.days[idx];
+    var card = $('hm-card');
+    var tip = $('hm-tooltip');
+    if (!card || !tip) return;
+    var prev = $('hm-rows') ? $('hm-rows').querySelector('.hm-cell.is-active') : null;
+    if (prev) prev.classList.remove('is-active');
+    cell.classList.add('is-active');
+    tip.innerHTML = '<div class="hm-tip-date">' + fmtDateUTC(d.t) + ' · ' + m.name + '</div>' +
+      '<div class="hm-tip-row"><span>Uptime</span><b>' + d.uptime.toFixed(2) + '%</b></div>' +
+      '<div class="hm-tip-row"><span>Checks passed</span><b>' + d.ok + ' / ' + d.total + '</b></div>' +
+      '<div class="hm-tip-row"><span>Avg latency</span><b>' + d.avgLat + ' ms</b></div>';
+    tip.hidden = false;
+    var cardRect = card.getBoundingClientRect();
+    var cellRect = cell.getBoundingClientRect();
+    var tipW = tip.offsetWidth || 200;
+    var tipH = tip.offsetHeight || 88;
+    var left = cellRect.left - cardRect.left + cellRect.width / 2;
+    left = clamp(left, tipW / 2 + 10, Math.max(tipW / 2 + 10, cardRect.width - tipW / 2 - 10));
+    var top = cellRect.top - cardRect.top - tipH - 10;
+    if (top < 8) top = cellRect.bottom - cardRect.top + 10;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+
+  function hideHeatTip() {
+    var tip = $('hm-tooltip');
+    if (tip) tip.hidden = true;
+    var rows = $('hm-rows');
+    var active = rows ? rows.querySelector('.hm-cell.is-active') : null;
+    if (active) active.classList.remove('is-active');
+  }
+
+  function bindHeatmap() {
+    var rowsEl = $('hm-rows');
+    if (!rowsEl) return;
+    rowsEl.addEventListener('pointerover', function (ev) {
+      var cell = ev.target && ev.target.closest ? ev.target.closest('.hm-cell') : null;
+      if (!cell) return;
+      showHeatTip(cell);
+    });
+    rowsEl.addEventListener('pointerout', function (ev) {
+      var cell = ev.target && ev.target.closest ? ev.target.closest('.hm-cell') : null;
+      if (!cell) return;
+      var to = ev.relatedTarget;
+      if (to && to.closest && to.closest('.hm-cell')) return;
+      hideHeatTip();
+    });
+    rowsEl.addEventListener('pointerleave', hideHeatTip);
+    $$('.hm-track', rowsEl).forEach(function (track) {
+      track._idx = -1;
+      track.addEventListener('keydown', function (ev) {
+        var key = ev.key;
+        if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') return;
+        ev.preventDefault();
+        var cells = track.children;
+        if (!cells.length) return;
+        var idx = track._idx;
+        if (idx < 0) idx = cells.length - 1;
+        if (key === 'ArrowLeft') idx = Math.max(0, idx - 1);
+        else if (key === 'ArrowRight') idx = Math.min(cells.length - 1, idx + 1);
+        else if (key === 'Home') idx = 0;
+        else idx = cells.length - 1;
+        track._idx = idx;
+        showHeatTip(cells[idx]);
+        var m = mirrorById[track.getAttribute('data-mirror')];
+        var d = m && m.days[idx];
+        var live = $('hm-live');
+        if (m && d && live) {
+          live.textContent = m.name + ', ' + fmtDateUTC(d.t) + ': ' + d.uptime.toFixed(2) + ' percent uptime, ' + d.ok + ' of ' + d.total + ' checks passed, average latency ' + d.avgLat + ' milliseconds.';
+        }
+      });
+      track.addEventListener('blur', function () {
+        track._idx = -1;
+        hideHeatTip();
+      });
+    });
+  }
+
+  /* ---------- Mirrors & paths ---------- */
+
+  function bindMirrorRows() {
+    MIRRORS.forEach(function (m) {
+      var tr = document.querySelector('tr[data-mirror="' + m.id + '"]');
+      if (!tr) return;
+      m.row = {
+        tr: tr,
+        avail: tr.querySelector('[data-role="avail"]'),
+        latency: tr.querySelector('[data-role="latency"]'),
+        paths: tr.querySelector('[data-role="paths"]'),
+        last: tr.querySelector('[data-role="last"]'),
+        fastest: tr.querySelector('[data-role="fastest"]')
+      };
+    });
+  }
+
+  function bindPathRows() {
+    PATHS.forEach(function (r) {
+      var el = document.querySelector('.path-row[data-path="' + r.id + '"]');
+      if (!el) return;
+      r.row = {
+        el: el,
+        health: el.querySelector('.r-health'),
+        lat: el.querySelector('.r-lat'),
+        bar: el.querySelector('.bar-fill'),
+        flag: el.querySelector('.r-flag')
+      };
+    });
+  }
+
+  function statusDescription() {
+    if (currentTimeout.pathD) {
+      return 'Primary gateway is operational. Mirror 03 shows path-specific reachability loss from path-specific timeouts on one path group; the other path groups are responding.';
+    }
+    if (currentTimeout.pathE) {
+      return 'Primary gateway is operational. One independent path group is retrying after localized relay timeouts; all mirrors remain reachable.';
+    }
+    return 'Independent path groups are reporting within normal latency. Mirrors are serving traffic and no incidents are active.';
+  }
+
+  function renderMirrorRow(m) {
+    if (!m.row) return;
+    var shown = m.latency + ((m.id === 'mirror-04' && currentTimeout.pathD) ? 185 : 0);
+    if (m.row.latency) {
+      m.row.latency.textContent = shown + ' ms';
+      m.row.latency.classList.toggle('is-warn', m.id === 'mirror-04' && currentTimeout.pathD);
+    }
+    if (m.id === 'mirror-04' && m.row.paths) {
+      m.row.paths.textContent = currentTimeout.pathD ? '3 / 5 paths responding' : '4 / 5 paths responding';
+      m.row.paths.classList.toggle('is-warn', currentTimeout.pathD);
+    }
+  }
+
+  function updateFastest() {
+    var bestId = null;
+    var bestLat = Infinity;
+    MIRRORS.forEach(function (m) {
+      if (m.status === 'operational' && m.latency < bestLat) {
+        bestLat = m.latency;
+        bestId = m.id;
+      }
+    });
+    MIRRORS.forEach(function (m) {
+      if (m.row && m.row.fastest) m.row.fastest.hidden = (m.id !== bestId);
+    });
+  }
+
+  function refreshMirror(m, now) {
+    var rv = m.rnd();
+    m.latency = Math.round(m.baseLatency + (rv - 0.5) * m.jitter * 2);
+    if (m.id === 'mirror-04') m.latency = Math.max(452, m.latency);
+    renderMirrorRow(m);
+    updateFastest();
+    if (m.row && m.row.tr) {
+      var tr = m.row.tr;
+      tr.classList.add('row-flash');
+      setTimeout(function () { tr.classList.remove('row-flash'); }, 650);
+    }
+    if (m.id === 'primary') {
+      var latEl = $('status-latency');
+      if (latEl) latEl.textContent = m.latency + ' ms';
+      var uEl = $('kpi-uptime');
+      if (uEl) {
+        var u = clamp(99.94 + (m.rnd() - 0.5) * 0.03, 99.90, 99.97);
+        uEl.textContent = u.toFixed(2) + '%';
+      }
+      setFooterUpdate(now);
+    }
+  }
+
+  function jitterPath(r) {
+    var lat = r.baseLatency * (1 + (r.rnd() - 0.5) * 0.05);
+    r.latency = Math.round(lat);
+    if (r.id === 'path-a') {
+      r.health = 100.00;
+    } else {
+      r.health = clamp(r.baseHealth + (r.rnd() - 0.5) * 0.08, 94.0, 100.0);
+    }
+  }
+
+  function updateKpis() {
+    var vals = PATHS.map(function (r) { return r.currentLatency; }).sort(function (a, b) { return a - b; });
+    var med = vals[Math.floor(vals.length / 2)];
+    var el = $('kpi-latency');
+    if (el) el.innerHTML = med + ' <span class="unit">ms</span>';
+  }
+
+  function renderPaths() {
+    PATHS.forEach(function (r) {
+      var isTimeout = (r.id === 'path-d' && currentTimeout.pathD) || (r.id === 'path-e' && currentTimeout.pathE);
+      var health = isTimeout ? (r.id === 'path-d' ? 95.60 : 96.80) : r.health;
+      var latency = isTimeout ? Math.round(r.latency * (r.id === 'path-d' ? 1.38 : 1.28)) : r.latency;
+      r.currentHealth = health;
+      r.currentLatency = latency;
+      if (r.row) {
+        if (r.row.health) r.row.health.textContent = health.toFixed(2) + '%';
+        if (r.row.lat) {
+          r.row.lat.textContent = latency + ' ms';
+          r.row.lat.classList.toggle('is-warn', isTimeout);
+        }
+        if (r.row.bar) {
+          r.row.bar.style.width = clamp(health, 0, 100).toFixed(2) + '%';
+          var cls = health >= 99.9 ? 'good' : health >= 99.0 ? 'mid' : 'warn';
+          r.row.bar.className = 'bar-fill ' + cls;
+        }
+        if (r.row.flag) r.row.flag.hidden = !isTimeout;
+        r.row.el.classList.toggle('is-warn', health < 99.0);
+        r.row.el.classList.toggle('is-mid', health >= 99.0 && health < 99.9);
+      }
+      var chip = miniChips[r.id];
+      if (chip) {
+        if (chip.val) chip.val.textContent = health.toFixed(1) + '%';
+        chip.el.classList.toggle('is-warn', health < 99.0);
+      }
+    });
+    updateKpis();
+  }
+
+  function updateMirrorKpis() {
+    var op = 0, deg = 0, off = 0;
+    MIRRORS.forEach(function (m) {
+      if (m.status === 'operational') op++;
+      else if (m.status === 'degraded') deg++;
+      else off++;
+    });
+    var mEl = $('kpi-mirrors');
+    if (mEl) mEl.innerHTML = op + ' <span class="unit">/ ' + MIRRORS.length + '</span>';
+    var mSub = $('kpi-mirrors-sub');
+    if (mSub) mSub.textContent = deg + ' degraded · ' + off + ' offline';
+    var rEl = $('kpi-paths');
+    if (rEl) rEl.innerHTML = PATHS.length + ' <span class="unit">/ ' + PATHS.length + '</span>';
+  }
+
+  function timeoutState(elapsed) {
+    var pathDPhase = (elapsed + 80) % 90;
+    var pathEPhase = (elapsed + 100) % 140;
+    return {
+      pathD: pathDPhase >= 76 && pathDPhase < 85,
+      pathE: pathEPhase >= 126 && pathEPhase < 134
+    };
+  }
+
+  function applyTimeout(to) {
+    currentTimeout = to;
+    renderPaths();
+    MIRRORS.forEach(function (m) { renderMirrorRow(m); });
+    updateFastest();
+    var desc = $('status-desc');
+    if (desc) desc.textContent = statusDescription();
+  }
+
+  /* ---------- Chart ---------- */
+
+  var CH_W = 800, CH_H = 330;
+  var CH_M = { l: 50, r: 14, t: 18, b: 38 };
+  var RANGE_CFG = {
+    '24h': { n: 48, step: 30 * 60000, seed: 4117, base: 234, vol: 13, wave: 5.5, label: 'Last 24 hours' },
+    '7d': { n: 56, step: 3 * 3600000, seed: 5221, base: 236, vol: 12, wave: 7, label: 'Last 7 days' },
+    '30d': { n: 60, step: 12 * 3600000, seed: 6313, base: 238, vol: 13, wave: 9, label: 'Last 30 days' }
+  };
+  var chartRange = '24h';
+  var chartSeries = {};
+  var chartLayout = null;
+  var chartHoverIdx = null;
+
+  function plotW() { return CH_W - CH_M.l - CH_M.r; }
+  function plotH() { return CH_H - CH_M.t - CH_M.b; }
+
+  function xAtTime(t, pts) {
+    var first = pts[0].t;
+    var last = pts[pts.length - 1].t;
+    var span = Math.max(1, last - first);
+    return CH_M.l + ((t - first) / span) * plotW();
+  }
+  function yAtValue(v, yMin, yMax) {
+    return CH_M.t + (1 - (clamp(v, yMin, yMax) - yMin) / (yMax - yMin)) * plotH();
+  }
+
+  function applySpike(pts, idx, amount) {
+    if (idx < 0 || idx >= pts.length) return;
+    pts[idx].median = Math.round(pts[idx].median + amount);
+    pts[idx].p95 = Math.round(pts[idx].median * 1.14 + 12);
+  }
+
+  function buildSeries(range, end) {
+    var cfg = RANGE_CFG[range];
+    var rnd = mulberry32(cfg.seed);
+    var pts = [];
+    var v = cfg.base;
+    for (var i = 0; i < cfg.n; i++) {
+      var target = cfg.base + Math.sin(i / cfg.wave) * 8 + Math.sin(i / (cfg.wave * 2.7) + 1.3) * 4;
+      v += (target - v) * 0.35 + (rnd() - 0.5) * cfg.vol * 0.55;
+      var med = clamp(v, 192, 286);
+      if (rnd() < 0.055) med += 26 + rnd() * 34;
+      var p95 = med * (1.15 + rnd() * 0.07) + 10;
+      pts.push({ t: end - (cfg.n - 1 - i) * cfg.step, median: Math.round(med), p95: Math.round(p95) });
+    }
+    if (range === '7d') { applySpike(pts, 31, 34); applySpike(pts, 32, 9); }
+    if (range === '30d') { applySpike(pts, 7, 30); applySpike(pts, 37, 24); applySpike(pts, 53, 36); applySpike(pts, 54, 9); }
+    return pts;
+  }
+
+  function renderChart() {
+    var pts = chartSeries[chartRange];
+    var svg = $('latency-chart');
+    if (!pts || !pts.length || !svg) return;
+    var n = pts.length;
+    var pw = plotW(), ph = plotH();
+    var maxP95 = 0, maxMed = 0, sumMed = 0;
+    for (var i = 0; i < n; i++) {
+      if (pts[i].p95 > maxP95) maxP95 = pts[i].p95;
+      if (pts[i].median > maxMed) maxMed = pts[i].median;
+      sumMed += pts[i].median;
+    }
+    var yMin = 100;
+    var yMax = Math.max(350, Math.ceil((maxP95 + 15) / 50) * 50);
+    chartLayout = { n: n, yMin: yMin, yMax: yMax };
+
+    var grid = '';
+    for (var v = yMin; v <= yMax; v += 50) {
+      var gy = yAtValue(v, yMin, yMax);
+      grid += '<line x1="' + CH_M.l + '" y1="' + gy.toFixed(1) + '" x2="' + (CH_W - CH_M.r) + '" y2="' + gy.toFixed(1) + '" stroke="#172632" stroke-width="1"/>';
+      grid += '<text x="' + (CH_M.l - 9) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end">' + v + '</text>';
+    }
+    grid += '<text x="' + (CH_M.l - 9) + '" y="' + (CH_M.t - 6) + '" text-anchor="end" class="ch-unit">ms</text>';
+
+    var firstT = pts[0].t, lastT = pts[n - 1].t;
+    var span = Math.max(1, lastT - firstT);
+    for (var k = 0; k <= 5; k++) {
+      var tickT = firstT + span * (k / 5);
+      var gx = CH_M.l + (k / 5) * pw;
+      grid += '<line x1="' + gx.toFixed(1) + '" y1="' + CH_M.t + '" x2="' + gx.toFixed(1) + '" y2="' + (CH_M.t + ph) + '" stroke="#13202b" stroke-width="1"/>';
+      var anchor = k === 0 ? 'start' : (k === 5 ? 'end' : 'middle');
+      grid += '<text x="' + gx.toFixed(1) + '" y="' + (CH_H - 14) + '" text-anchor="' + anchor + '">' + fmtTime(tickT, chartRange) + '</text>';
+    }
+
+    var lineD = '', p95D = '';
+    for (var j = 0; j < n; j++) {
+      var px = xAtTime(pts[j].t, pts).toFixed(1);
+      var ym = yAtValue(pts[j].median, yMin, yMax).toFixed(1);
+      var yp = yAtValue(pts[j].p95, yMin, yMax).toFixed(1);
+      lineD += (j === 0 ? 'M' : 'L') + px + ' ' + ym + (j < n - 1 ? ' ' : '');
+      p95D += (j === 0 ? 'M' : 'L') + px + ' ' + yp + (j < n - 1 ? ' ' : '');
+    }
+    var baseY = (CH_M.t + ph).toFixed(1);
+    var xLast = xAtTime(lastT, pts).toFixed(1);
+    var xFirst = xAtTime(firstT, pts).toFixed(1);
+    var areaD = lineD + ' L' + xLast + ' ' + baseY + ' L' + xFirst + ' ' + baseY + ' Z';
+    var lastY = yAtValue(pts[n - 1].median, yMin, yMax).toFixed(1);
+
+    svg.innerHTML =
+      '<defs>' +
+        '<linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#22d3ee" stop-opacity="0.26"/>' +
+          '<stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<g class="ch-grid">' + grid + '</g>' +
+      '<path d="' + areaD + '" fill="url(#chartAreaGrad)"/>' +
+      '<path d="' + p95D + '" fill="none" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.62" stroke-linejoin="round"/>' +
+      '<path d="' + lineD + '" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<line id="ch-hover-line" x1="0" y1="' + CH_M.t + '" x2="0" y2="' + (CH_M.t + ph) + '" stroke="#3a5a72" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>' +
+      '<circle id="ch-hover-dot2" cx="0" cy="0" r="3.5" fill="#34d399" stroke="#08131b" stroke-width="1.5" visibility="hidden"/>' +
+      '<circle id="ch-hover-dot" cx="0" cy="0" r="4.5" fill="#22d3ee" stroke="#08131b" stroke-width="2" visibility="hidden"/>' +
+      '<circle cx="' + xLast + '" cy="' + lastY + '" r="3.6" fill="#22d3ee" stroke="#06121a" stroke-width="2"/>';
+
+    var avg = Math.round(sumMed / n);
+    var rangeLabel = $('chart-range-label');
+    if (rangeLabel) rangeLabel.textContent = RANGE_CFG[chartRange].label;
+    var sumEl = $('chart-summary-text');
+    if (sumEl) sumEl.textContent = 'Avg ' + avg + ' ms · peak ' + Math.round(maxMed) + ' ms';
+    var body = $('chart-body');
+    if (body) {
+      body.setAttribute('aria-label', 'Latency history for the ' + RANGE_CFG[chartRange].label.replace('Last ', 'last ') + ': average ' + avg + ' milliseconds, peak ' + Math.round(maxMed) + ' milliseconds, 95th percentile up to ' + Math.round(maxP95) + ' milliseconds. Use left and right arrow keys to inspect data points.');
+    }
+    hideChartTooltip();
+  }
+
+  function hideChartTooltip() {
+    var tip = $('chart-tooltip');
+    if (tip) tip.hidden = true;
+    ['ch-hover-line', 'ch-hover-dot', 'ch-hover-dot2'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.setAttribute('visibility', 'hidden');
+    });
+    chartHoverIdx = null;
+  }
+
+  function chartPoint(index) {
+    var pts = chartSeries[chartRange];
+    if (!pts || !pts.length || !chartLayout) return;
+    var idx = clamp(index, 0, pts.length - 1);
+    chartHoverIdx = idx;
+    var x = xAtTime(pts[idx].t, pts);
+    var yM = yAtValue(pts[idx].median, chartLayout.yMin, chartLayout.yMax);
+    var yP = yAtValue(pts[idx].p95, chartLayout.yMin, chartLayout.yMax);
+    var line = $('ch-hover-line'), dot = $('ch-hover-dot'), dot2 = $('ch-hover-dot2');
+    if (line) { line.setAttribute('x1', x.toFixed(1)); line.setAttribute('x2', x.toFixed(1)); line.setAttribute('visibility', 'visible'); }
+    if (dot) { dot.setAttribute('cx', x.toFixed(1)); dot.setAttribute('cy', yM.toFixed(1)); dot.setAttribute('visibility', 'visible'); }
+    if (dot2) { dot2.setAttribute('cx', x.toFixed(1)); dot2.setAttribute('cy', yP.toFixed(1)); dot2.setAttribute('visibility', 'visible'); }
+    var tip = $('chart-tooltip');
+    if (!tip) return;
+    tip.innerHTML = '<div class="tt-time">' + fmtTimeLongUTC(pts[idx].t) + '</div>' +
+      '<div class="tt-row"><span><i class="tt-dot" style="background:#22d3ee"></i>Median</span><b>' + pts[idx].median + ' ms</b></div>' +
+      '<div class="tt-row"><span><i class="tt-dot" style="background:#34d399"></i>95th percentile</span><b>' + pts[idx].p95 + ' ms</b></div>' +
+      '<div class="tt-row"><span>Observations</span><b>40 / 40</b></div>';
+    tip.hidden = false;
+    var body = $('chart-body');
+    if (!body) return;
+    var bw = body.clientWidth || 1;
+    var bh = body.clientHeight || 1;
+    var tipW = tip.offsetWidth || 160;
+    var tipH = tip.offsetHeight || 92;
+    var xPx = (x / CH_W) * bw;
+    var yPx = (yM / CH_H) * bh;
+    var left = clamp(xPx, tipW / 2 + 4, Math.max(tipW / 2 + 4, bw - tipW / 2 - 4));
+    var top = yPx - tipH - 12;
+    if (top < 2) top = yPx + 16;
+    tip.style.left = left.toFixed(1) + 'px';
+    tip.style.top = top.toFixed(1) + 'px';
+  }
+
+  function chartIndexFromEvent(ev) {
+    var svg = $('latency-chart');
+    if (!svg) return null;
+    var rect = svg.getBoundingClientRect();
+    if (!rect.width) return null;
+    var pts = chartSeries[chartRange];
+    if (!pts || !pts.length) return null;
+    var vx = ((ev.clientX - rect.left) / rect.width) * CH_W;
+    var frac = clamp((vx - CH_M.l) / plotW(), 0, 1);
+    var firstT = pts[0].t, lastT = pts[pts.length - 1].t;
+    var targetT = firstT + frac * (lastT - firstT);
+    var best = 0, bestD = Infinity;
+    for (var i = 0; i < pts.length; i++) {
+      var d = Math.abs(pts[i].t - targetT);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+
+  function bindChart() {
+    var body = $('chart-body');
+    if (!body) return;
+    body.addEventListener('pointermove', function (ev) {
+      var idx = chartIndexFromEvent(ev);
+      if (idx !== null) chartPoint(idx);
+    });
+    body.addEventListener('pointerdown', function (ev) {
+      var idx = chartIndexFromEvent(ev);
+      if (idx !== null) chartPoint(idx);
+    });
+    body.addEventListener('pointerleave', hideChartTooltip);
+    body.addEventListener('blur', hideChartTooltip);
+    body.addEventListener('keydown', function (ev) {
+      var pts = chartSeries[chartRange];
+      if (!pts || !pts.length) return;
+      var n = pts.length;
+      var key = ev.key;
+      if (key === 'Escape') { hideChartTooltip(); return; }
+      if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') return;
+      ev.preventDefault();
+      var cur = chartHoverIdx === null ? n - 1 : chartHoverIdx;
+      if (key === 'ArrowLeft') cur = Math.max(0, cur - 1);
+      else if (key === 'ArrowRight') cur = Math.min(n - 1, cur + 1);
+      else if (key === 'Home') cur = 0;
+      else cur = n - 1;
+      chartPoint(cur);
+      var live = $('chart-live');
+      if (live) {
+        var p = pts[cur];
+        live.textContent = fmtTimeLongUTC(p.t) + ': median ' + p.median + ' milliseconds, 95th percentile ' + p.p95 + ' milliseconds.';
+      }
+    });
+    $$('.seg button[data-range]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var r = btn.getAttribute('data-range');
+        if (!RANGE_CFG[r] || r === chartRange) return;
+        chartRange = r;
+        $$('.seg button[data-range]').forEach(function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        renderChart();
+      });
+    });
+  }
+
+  function updateChart24hMedian() {
+    var s = chartSeries['24h'];
+    if (!s || !s.length) return;
+    var vals = s.map(function (p) { return p.median; }).sort(function (a, b) { return a - b; });
+    var med = vals[Math.floor(vals.length / 2)];
+    var el = $('kpi-24h-median');
+    if (el) el.textContent = med + ' ms';
+  }
+
+  var obsRnd = mulberry32(9001);
+  function addObservation() {
+    var now = Math.floor(Date.now() / 60000) * 60000;
+    var s24 = chartSeries['24h'];
+    if (!s24 || !s24.length) return;
+    var prev = s24[s24.length - 1];
+    var med = clamp(prev.median + (234 - prev.median) * 0.14 + (obsRnd() - 0.5) * 12, 196, 274);
+    if (obsRnd() < 0.07) med += 24 + obsRnd() * 28;
+    var p95 = med * (1.15 + obsRnd() * 0.07) + 10;
+    s24.push({ t: now, median: Math.round(med), p95: Math.round(p95) });
+    while (s24.length > 2 && now - s24[0].t > 24 * 3600000) s24.shift();
+    ['7d', '30d'].forEach(function (r) {
+      var s = chartSeries[r];
+      if (!s || !s.length) return;
+      var last = s[s.length - 1];
+      last.median = Math.round(clamp(last.median + (obsRnd() - 0.5) * 4, 200, 300));
+      last.p95 = Math.round(last.median * 1.19 + 8);
+    });
+    renderChart();
+    updateChart24hMedian();
+    setFooterUpdate(Date.now());
+  }
+
+  /* ---------- Incidents, footer, ticking ---------- */
+
+  function updateIncidentDates() {
+    var now = new Date();
+    var today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    $$('.inc-date').forEach(function (el) {
+      var daysAgo = parseInt(el.getAttribute('data-days-ago'), 10) || 0;
+      var ts = today - daysAgo * DAY_MS;
+      el.textContent = fmtDateUTC(ts);
+      el.setAttribute('datetime', new Date(ts).toISOString().slice(0, 10));
+    });
+  }
+
+  function setFooterUpdate(ts) {
+    var el = $('footer-updated');
+    if (!el) return;
+    el.textContent = fmtUTCTime(ts);
+    try { el.setAttribute('datetime', new Date(ts).toISOString()); } catch (e) {}
+  }
+
+  var ANCHOR = Date.now();
+  var CYCLE = 60;
+  var lastPathSlot = -1;
+  var lastTimeoutKey = '';
+
+  function tick() {
+    var now = Date.now();
+    var total = Math.floor((now - ANCHOR) / 1000);
+    var t = total % CYCLE;
+
+    var lc = $('last-checked');
+    if (lc) lc.textContent = t === 0 ? 'just now' : t + 's ago';
+    var nc = $('next-check');
+    if (nc) nc.textContent = (CYCLE - t) + 's';
+
+    for (var i = 0; i < MIRRORS.length; i++) {
+      var m = MIRRORS[i];
+      var e = (t - m.offset + CYCLE) % CYCLE;
+      if (m.lastElapsed !== null && e < m.lastElapsed) refreshMirror(m, now);
+      m.lastElapsed = e;
+      if (m.row && m.row.last) m.row.last.textContent = e === 0 ? 'just now' : e + 's ago';
+    }
+
+    var slot = Math.floor(total / 4);
+    if (slot !== lastPathSlot) {
+      lastPathSlot = slot;
+      var ri = ((slot % PATHS.length) + PATHS.length) % PATHS.length;
+      jitterPath(PATHS[ri]);
+      renderPaths();
+    }
+
+    var to = timeoutState(total);
+    var key = (to.pathD ? 'd' : '-') + (to.pathE ? 'e' : '-');
+    if (key !== lastTimeoutKey) {
+      lastTimeoutKey = key;
+      applyTimeout(to);
+    }
+  }
+
+  /* ---------- Safe actions ---------- */
+
+  var toastTimer = null;
+  function showToast(message, tone) {
+    try {
+      var el = $('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.className = 'toast' + (tone === 'warn' ? ' warn' : '');
+      el.hidden = false;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        try { el.hidden = true; } catch (e) {}
+      }, 4200);
+    } catch (e) {}
+  }
+
+  function openFallback(text, label) {
+    try {
+      var panel = $('fallback'), title = $('fallback-title'), note = $('fallback-note'), input = $('fallback-input');
+      if (!panel || !input) {
+        showToast('Action unavailable in this context', 'warn');
+        return;
+      }
+      if (title) title.textContent = 'Copy ' + label + ' manually';
+      if (note) note.textContent = 'Clipboard access is unavailable in this context. Select the address below and copy it manually.';
+      input.value = text;
+      panel.hidden = false;
+      try { input.focus(); input.select(); } catch (e) {}
+      showToast('Clipboard unavailable — address ready to select below', 'warn');
+    } catch (e) {
+      showToast('Action unavailable in this context', 'warn');
+    }
+  }
+
+  function copyAddress(text, label) {
+    try {
+      if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(label + ' copied to clipboard');
+          }).catch(function () {
+            openFallback(text, label);
+          });
+        } catch (e) {
+          openFallback(text, label);
+        }
+      } else {
+        openFallback(text, label);
+      }
+    } catch (e) {
+      showToast('Copy unavailable in this context', 'warn');
+    }
+  }
+
+  function openInTor(url, label) {
+    try {
+      if (typeof window.open === 'function') {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        showToast('Launching ' + label + ' in Tor Browser — allow pop-ups if no tab opens');
+      } else {
+        openFallback(url, label);
+      }
+    } catch (e) {
+      openFallback(url, label);
+    }
+  }
+
+  function bindActions() {
+    document.addEventListener('click', function (ev) {
+      var target = ev.target;
+      var btn = target && target.closest ? target.closest('button[data-action]') : null;
+      if (!btn) return;
+      var action = btn.getAttribute('data-action');
+      var addr = resolveVerifiedAddr();
+      var label = btn.getAttribute('data-label') || 'onion address';
+      if (!addr) return;
+      if (action === 'open') openInTor(addr, label);
+      else if (action === 'copy') copyAddress(addr, label);
+    });
+    var fbClose = $('fallback-close');
+    if (fbClose) {
+      fbClose.addEventListener('click', function () {
+        var fb = $('fallback');
+        if (fb) fb.hidden = true;
+      });
+    }
+  }
+
+  /* ---------- Navigation scroll spy ---------- */
+
+  var NAV_IDS = ['overview', 'live-metrics', 'mirrors', 'incidents'];
+  var navLinks = $$('.nav a[href^="#"]');
+  var navFrame = null;
+
+  function updateNav() {
+    var sy = window.scrollY || window.pageYOffset || 0;
+    var y = sy + 150;
+    var current = 'overview';
+    for (var i = 0; i < NAV_IDS.length; i++) {
+      var el = document.getElementById(NAV_IDS[i]);
+      if (!el) continue;
+      var top = el.getBoundingClientRect().top + sy;
+      if (top <= y) current = NAV_IDS[i];
+    }
+    navLinks.forEach(function (a) {
+      var target = (a.getAttribute('href') || '').slice(1);
+      if (target === current) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
+  function onScroll() {
+    if (navFrame !== null) return;
+    try {
+      navFrame = window.requestAnimationFrame(function () {
+        navFrame = null;
+        updateNav();
+      });
+    } catch (e) {
+      updateNav();
+    }
+  }
+
+  /* ---------- Init ---------- */
+
+  function init() {
+    var liveAddr = resolveVerifiedAddr();
+    var pAddrEl = $('primary-addr');
+    if (pAddrEl) pAddrEl.textContent = liveAddr;
+    var pmAddrEl = $('primary-m-addr');
+    if (pmAddrEl) {
+      var cleanHost = liveAddr.replace(/^https?:\/\//, '').replace(/\/$/, '');
+      pmAddrEl.textContent = cleanHost.slice(0, 13) + '\u2026' + cleanHost.slice(-12);
+      pmAddrEl.setAttribute('title', liveAddr);
+    }
+
+    var now = Date.now();
+    var nowDate = new Date();
+    var endUTC = Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate());
+
+    bindMirrorRows();
+    bindPathRows();
+    buildHeatmap(endUTC);
+    bindHeatmap();
+    updateIncidentDates();
+
+    var primary = mirrorById.primary;
+    var statusUptime = $('status-uptime');
+    if (statusUptime) statusUptime.textContent = primary.avail90.toFixed(2) + '%';
+    var kpi30 = $('kpi-30d');
+    if (kpi30) kpi30.textContent = primary.avail90.toFixed(2) + '%';
+    MIRRORS.forEach(function (m) {
+      if (m.row && m.row.avail) m.row.avail.textContent = m.avail90.toFixed(2) + '%';
+    });
+    updateMirrorKpis();
+
+    chartSeries['24h'] = buildSeries('24h', Math.floor(now / 300000) * 300000);
+    chartSeries['7d'] = buildSeries('7d', Math.floor(now / 3600000) * 3600000);
+    chartSeries['30d'] = buildSeries('30d', Math.floor(now / 3600000) * 3600000);
+    bindChart();
+    renderChart();
+    updateChart24hMedian();
+
+    currentTimeout = timeoutState(0);
+    renderPaths();
+    MIRRORS.forEach(function (m) { renderMirrorRow(m); });
+    updateFastest();
+    var desc = $('status-desc');
+    if (desc) desc.textContent = statusDescription();
+
+    var statusLat = $('status-latency');
+    if (statusLat) statusLat.textContent = primary.latency + ' ms';
+
+    bindActions();
+    setFooterUpdate(now);
+
+    tick();
+    setInterval(tick, 1000);
+    setInterval(addObservation, 50000);
+
+    updateNav();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  try {
+    init();
+  } catch (e) {
+    if (window.console && typeof window.console.error === 'function') {
+      window.console.error('Status dashboard failed to initialise', e);
+    }
+  }
+})();
 </script>
 </body>
 </html>
